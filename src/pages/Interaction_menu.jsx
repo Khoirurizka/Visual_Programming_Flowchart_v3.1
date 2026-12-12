@@ -1,6 +1,6 @@
 import { ButtonProps } from "@syncfusion/ej2-react-popups";
 import React from "react";
-import {PLYViewer} from "../components"
+// import {PLYViewer} from "../components"
 const Interaction_menu = () => {
     return (
         <div className=" w-screen">
@@ -17,9 +17,9 @@ const Interaction_menu = () => {
                 </div>
                 <p>Plan list</p>
             </div>
-            <div style={{ width: '100vw' }}>
+            {/* <div style={{ width: '100vw' }}>
                 <PLYViewer/>
-            </div>
+            </div> */}
         </div>
  
     );

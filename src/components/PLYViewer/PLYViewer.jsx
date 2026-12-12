@@ -3,7 +3,7 @@ import { Canvas, useLoader } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera ,axesHelper} from '@react-three/drei';
 import * as THREE from 'three';
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader';
-import samplePLY from '../../assets/3DPointCloud/sample.ply';
+// import samplePLY from '../../assets/3DPointCloud/sample.ply';
 import { MathUtils } from 'three';
 
 const ThickAxes = () => {
@@ -86,44 +86,44 @@ const ThickArrowAxes = () => {
         </group>
     );
 };
-const PLYMesh = () => {
-    const rawGeometry = useLoader(PLYLoader, samplePLY);
-    // console.log('PLY geometry loaded:', rawGeometry);
-    // console.log('Positions count:', rawGeometry.attributes.position.count);
-    const cachedGeometry = useRef(null);
+// const PLYMesh = () => {
+//     // const rawGeometry = useLoader(PLYLoader, samplePLY);
+//     // console.log('PLY geometry loaded:', rawGeometry);
+//     // console.log('Positions count:', rawGeometry.attributes.position.count);
+//     const cachedGeometry = useRef(null);
 
-    const geometry = useMemo(() => {
-        if (cachedGeometry.current) return cachedGeometry.current;
+//     // const geometry = useMemo(() => {
+//     //     if (cachedGeometry.current) return cachedGeometry.current;
 
-        const geom = rawGeometry.clone();
-        geom.computeVertexNormals();
-        geom.center();
+//     //     // const geom = rawGeometry.clone();
+//     //     geom.computeVertexNormals();
+//     //     geom.center();
 
-        if (geom.hasAttribute('color')) {
-            const colors = geom.attributes.color;
-            const color = new Float32Array(colors.count * 3);
-            for (let i = 0; i < colors.count; i++) {
-                color[i * 3] = colors.getX(i);
-                color[i * 3 + 1] = colors.getY(i);
-                color[i * 3 + 2] = colors.getZ(i);
-            }
-            geom.setAttribute('color', new THREE.BufferAttribute(color, 3));
-        }
+//     //     if (geom.hasAttribute('color')) {
+//     //         const colors = geom.attributes.color;
+//     //         const color = new Float32Array(colors.count * 3);
+//     //         for (let i = 0; i < colors.count; i++) {
+//     //             color[i * 3] = colors.getX(i);
+//     //             color[i * 3 + 1] = colors.getY(i);
+//     //             color[i * 3 + 2] = colors.getZ(i);
+//     //         }
+//     //         geom.setAttribute('color', new THREE.BufferAttribute(color, 3));
+//     //     }
 
-        cachedGeometry.current = geom;
-        return geom;
-    }, [rawGeometry]);
+//     //     cachedGeometry.current = geom;
+//     //     return geom;
+//     // }, [rawGeometry]);
 
-    return (
-        <points geometry={geometry}>
-            <pointsMaterial
-                size={0.001}
-                vertexColors={true}
-                color={geometry.hasAttribute('color') ? undefined : 'orange'}
-            />
-        </points>
-    );
-};
+//     return (
+//         <points geometry={geometry}>
+//             <pointsMaterial
+//                 size={0.001}
+//                 vertexColors={true}
+//                 color={geometry.hasAttribute('color') ? undefined : 'orange'}
+//             />
+//         </points>
+//     );
+// };
 
 const Scene = () => {
     return (
@@ -134,9 +134,9 @@ const Scene = () => {
                 position={[0, 0, 1]}
                 fov={75} />
  <ThickArrowAxes />
-            <Suspense fallback={null}>
+            {/* <Suspense fallback={null}>
                 <PLYMesh />
-            </Suspense>
+            </Suspense> */}
             <OrbitControls />
         </>
     );

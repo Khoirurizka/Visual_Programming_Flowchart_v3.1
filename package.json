@@ -49,7 +49,7 @@
     "react-speech-recognition": "^4.0.0",
     "react-tooltip": "^5.28.0",
     "react-voice-visualizer": "^2.0.8",
-    "three": "^0.152.2",
+    "three": "0.170.0",
     "wait-on": "^8.0.3",
     "wavesurfer.js": "^7.9.4",
     "web-vitals": "^2.1.4"
@@ -60,7 +60,7 @@
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
-    "vola:run_backend": "python3 src/Python_Backend/main_v3.py", 
+    "vola:run_backend": "python3 src/Python_Backend/main_v3.py",
     "vola:run": "concurrently -k \"BROWSER=none npm start\"   \"ELECTRON_DISABLE_SANDBOX=1 npm run vola:start\" ",
     "vola:build": "",
     "vola:start": "wait-on http://localhost:3000 && electron ."
