@@ -102,7 +102,7 @@ npm run vola:run
 
 ---
 
-## Prompting API (Frontend → Backend)
+## Prompting API High-Level to Flowchart
 
 Use the following endpoint to send image data along with a **user prompt** to the LLM server:
 
@@ -110,9 +110,7 @@ Use the following endpoint to send image data along with a **user prompt** to th
 POST http://127.0.0.2:8000/user_prompt_to_LLM_GNN
 ```
 
----
-
-## Flowchart High-Level Plan
+### Flowchart High-Level Plan
 
 Generated backend nodeDataArray and linkDataArray payloads are converted automatically, preserving commands, arguments, categories, colors, and edge labels. A top-down layout is applied when node positions are missing. Existing loc coordinates are preserved.
 
