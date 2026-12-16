@@ -7,7 +7,7 @@ async function sendPromptToLLMServer(message, frameReceived) {
         const response = await axios.post("http://127.0.0.2:8000/user_prompt_to_LLM_GNN", {
             message: message,
           //  frame_screw_driver: frameReceived
-        });
+        }, { timeout: 120000 });
         if (response && response.data) {
             // Send the data to the renderer process
             console.log(response.data);

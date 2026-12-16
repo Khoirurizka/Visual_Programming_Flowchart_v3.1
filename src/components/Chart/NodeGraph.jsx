@@ -1,160 +1,83 @@
-import { ButtonProps } from "@syncfusion/ej2-react-popups";
-import Graph from "react-graph-vis";
-import './NodeGraph.css';
-import React from "react";
-
-const NodeGraph = () => {
-    const centerX = -window.innerWidth / 2 + 400;
-    const centerY = -window.innerHeight / 2;
-    const graph = {
-        nodes: [
-            { id: 'k-0', label: "Node 0", title: "Node 0", x: centerX + 55, y: centerY + 51 },
-            { id: 'k-1', label: "Node 1", title: "Node 1", x: centerX + 52, y: centerY + 79 },
-            { id: 'k-2', label: "Node 2", title: "Node 2", x: centerX + 22, y: centerY + 28 },
-            { id: 'k-3', label: "Node 3", title: "Node 3", x: centerX + 38, y: centerY + 95 },
-            { id: 'k-4', label: "Node 4", title: "Node 4", x: centerX + 0, y: centerY + 78 },
-            { id: 'k-5', label: "Node 5", title: "Node 5", x: centerX + 55, y: centerY + 51 },
-            { id: 'k-6', label: "Node 6", title: "Node 6", x: centerX + 3, y: centerY + 89 },
-            { id: 'k-7', label: "Node 7", title: "Node 7", x: centerX + 49, y: centerY + 29 },
-            { id: 'k-8', label: "Node 8", title: "Node 8", x: centerX + 22, y: centerY + 28 },
-            { id: 'k-9', label: "Node 9", title: "Node 9", x: centerX + 37, y: centerY + 100 },
-            { id: 'k-10', label: "Node 10", title: "Node 10", x: centerX + 45, y: centerY + 96 },
-            { id: 'k-11', label: "Node 11", title: "Node 11", x: centerX + 50, y: centerY + 13 },
-            { id: 'k-12', label: "Node 12", title: "Node 12", x: centerX + 41, y: centerY + 70 },
-            { id: 'k-13', label: "Node 13", title: "Node 13", x: centerX + 90, y: centerY + 20 },
-            { id: 'k-14', label: "Node 14", title: "Node 14", x: centerX + 12, y: centerY + 50 }
-        ],
-        edges: [
-            { id: 'e0', from: 'k-0', to: 'k-5' },
-            { id: 'e1', from: 'k-0', to: 'k-6' },
-            { id: 'e2', from: 'k-0', to: 'k-7' },
-            { id: 'e3', from: 'k-0', to: 'k-8' },
-            { id: 'e4', from: 'k-0', to: 'k-9' },
-            { id: 'e5', from: 'k-0', to: 'k-10' },
-            { id: 'e6', from: 'k-0', to: 'k-11' },
-            { id: 'e7', from: 'k-0', to: 'k-12' },
-            { id: 'e8', from: 'k-0', to: 'k-13' },
-            { id: 'e9', from: 'k-0', to: 'k-14' },
-            { id: 'e10', from: 'k-1', to: 'k-5' },
-            { id: 'e11', from: 'k-1', to: 'k-6' },
-            { id: 'e12', from: 'k-1', to: 'k-7' },
-            { id: 'e13', from: 'k-1', to: 'k-8' },
-            { id: 'e14', from: 'k-1', to: 'k-9' },
-            { id: 'e15', from: 'k-1', to: 'k-10' },
-            { id: 'e16', from: 'k-1', to: 'k-11' },
-            { id: 'e17', from: 'k-1', to: 'k-12' },
-            { id: 'e18', from: 'k-1', to: 'k-13' },
-            { id: 'e19', from: 'k-1', to: 'k-14' },
-            { id: 'e20', from: 'k-2', to: 'k-5' },
-            { id: 'e21', from: 'k-2', to: 'k-6' },
-            { id: 'e22', from: 'k-2', to: 'k-7' },
-            { id: 'e23', from: 'k-2', to: 'k-8' },
-            { id: 'e24', from: 'k-2', to: 'k-9' },
-            { id: 'e25', from: 'k-2', to: 'k-10' },
-            { id: 'e26', from: 'k-2', to: 'k-11' },
-            { id: 'e27', from: 'k-2', to: 'k-12' },
-            { id: 'e28', from: 'k-2', to: 'k-13' },
-            { id: 'e29', from: 'k-2', to: 'k-14' },
-            { id: 'e30', from: 'k-3', to: 'k-5' },
-            { id: 'e31', from: 'k-3', to: 'k-6' },
-            { id: 'e32', from: 'k-3', to: 'k-7' },
-            { id: 'e33', from: 'k-3', to: 'k-8' },
-            { id: 'e34', from: 'k-3', to: 'k-9' },
-            { id: 'e35', from: 'k-3', to: 'k-10' },
-            { id: 'e36', from: 'k-3', to: 'k-11' },
-            { id: 'e37', from: 'k-3', to: 'k-12' },
-            { id: 'e38', from: 'k-3', to: 'k-13' },
-            { id: 'e39', from: 'k-3', to: 'k-14' },
-            { id: 'e40', from: 'k-4', to: 'k-5' },
-            { id: 'e41', from: 'k-4', to: 'k-6' },
-            { id: 'e42', from: 'k-4', to: 'k-7' },
-            { id: 'e43', from: 'k-4', to: 'k-8' },
-            { id: 'e44', from: 'k-4', to: 'k-9' },
-            { id: 'e45', from: 'k-4', to: 'k-10' },
-            { id: 'e46', from: 'k-4', to: 'k-11' },
-            { id: 'e47', from: 'k-4', to: 'k-12' },
-            { id: 'e48', from: 'k-4', to: 'k-13' },
-            { id: 'e49', from: 'k-4', to: 'k-14' }
-        ]
-    };
-
-
-    const options = {
-        autoResize: true,
-        layout: {
-            hierarchical: false
-        },
-        edges: {
-            color: "#000814",       // default color
-            color: {
-                highlight: "#d1495b",
-                hover: "#f0c808"
-            },
-            width: 1,
-            selectionWidth: 1
-        },
-        nodes: {
-            color: "#bbdefb",       // default color
-            color: {
-                highlight: { background: "#90caf9", border: "#133c55" },
-                hover: { background: "#bbdefb", border: "#133c55" },
-            },
-            borderWidth: 1,
-            borderWidthSelected: 2,
-            font: {
-                color: "#343434",
-
-            },
-        },
-        physics: {
-            enabled: true, // must be true to allow force-based layout
-            solver: 'forceAtlas2Based',
-            forceAtlas2Based: {
-                gravitationalConstant: -50,
-                centralGravity: 0.01,
-                springLength: 150, // <--- this is the "min distance"
-                springConstant: 0.08,
-                avoidOverlap: 1
-            },
-            stabilization: {
-                enabled: true,
-                iterations: 200
-            }
-        },
-        interaction: {
-            dragNodes: true,
-            dragView: true,
-            zoomView: true,
-            hover: true
-        },
-        height: "100%"
-    };
-
-
-    const events = {
-        select: function (event) {
-            var { nodes, edges } = event;
-        }
-    };
-
-
-
-    return (
-        <Graph divClassName='node-graph'
-            graph={graph}
-            options={options}
-            events={events}
-            getNetwork={network => {
-                // Trigger stabilization on mount
-                network.setOptions({ physics: { enabled: true } });
-                network.stabilize();
-
-                // Optionally disable physics after stabilization to lock layout
-                setTimeout(() => {
-                    network.setOptions({ physics: { enabled: true } });
-                }, 1000);
-            }}
-        />
-    );
+import { useProject } from '../../projects/ProjectProvider';
+import { knowledgePositions, restoreKnowledgeNodes, validKnowledgeViewport } from '../../projects/knowledgeView';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ReactFlow, Background, Controls, Handle, Position, applyNodeChanges } from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+import './KnowledgeGraph.css';
+function KnowledgeNode({ data }) {
+  return <div className={`knowledge-node knowledge-${data.kind}`}>
+    {data.kind === 'goal' && data.label === 'Mate' ? <><Handle id="robot1" type="target" position={Position.Left} style={{ top: '30%' }} /><Handle id="robot2" type="target" position={Position.Left} style={{ top: '70%' }} /></> : <Handle type="target" position={Position.Left} />}
+    {data.kind === 'object' && <svg viewBox="0 0 190 90" preserveAspectRatio="none" aria-hidden="true"><polygon points="22,2 168,2 188,45 168,88 22,88 2,45" /></svg>}
+    <div className="knowledge-node-label"><small>{data.kind === 'goal' ? '◎ GOAL' : data.kind.toUpperCase()}</small><strong>{data.label}</strong>{data.note && <span>{data.note}</span>}</div>
+    <Handle type="source" position={Position.Right} />
+    {data.kind === 'robot' && <Handle id="owns" type="source" position={Position.Top} />}
+    {data.kind === 'skill' && data.label === 'Insert' && <Handle id="owner" type="target" position={Position.Top} />}
+  </div>;
 }
-export default NodeGraph
+const nodeTypes = { knowledge: KnowledgeNode };
+const node = (id, label, kind, x, y, note) => ({ id, type: 'knowledge', position: { x, y }, data: { label, kind, note } });
+const edge = (source, target, label) => ({ id: `${source}-${target}`, source, target, label, type: 'smoothstep', markerEnd: { type: 'arrowclosed', color: '#7294be' }, style: { stroke: '#7294be', ...(label === 'has skill' ? { strokeDasharray: '5 4' } : {}) }, labelStyle: { fontSize: 10, fill: '#526e91' } });
+const ownershipEdge = (robot, skill) => ({ ...edge(robot, skill, 'has skill'), id: `${robot}-${skill}-ownership`, sourceHandle: 'owns', targetHandle: 'owner', pathOptions: { offset: 45 }, style: { stroke: '#7197c9', strokeDasharray: '5 4' } });
+function graph() {
+  return {
+    nodes: [
+      node('robot1', 'Robot 1', 'robot', 0, 130),
+      node('pick1', 'Pick', 'skill', 260, 130),
+      node('small-gear', 'Small Gear', 'object', 520, -160),
+      node('medium-gear', 'Medium Gear', 'object', 520, 0),
+      node('large-gear', 'Large Gear', 'object', 520, 160),
+      node('spline', 'Circular Spline', 'object', 520, 340),
+      node('insert1', 'Insert', 'skill', 780, 130),
+      node('peg', 'Mounting Peg', 'goal', 1080, -25),
+      node('robot2', 'Robot 2', 'robot', 0, 600),
+      node('pick2', 'Pick', 'skill', 260, 600),
+      node('wave', 'Wave Generator', 'object', 520, 600),
+      node('insert2', 'Insert', 'skill', 780, 600),
+      node('mate', 'Mate', 'goal', 1080, 390),
+    ],
+    edges: [
+      edge('robot1', 'pick1', 'has skill'), ownershipEdge('robot1', 'insert1'),
+      ...['small-gear', 'medium-gear', 'large-gear'].flatMap(id => [edge('pick1', id), edge(id, 'insert1')]),
+      edge('pick1', 'spline'), edge('spline', 'insert1'),
+      edge('insert1', 'peg', 'Gear assembly'),
+      { ...edge('insert1', 'mate', 'Harmonic drive'), targetHandle: 'robot1' },
+      edge('robot2', 'pick2', 'has skill'), ownershipEdge('robot2', 'insert2'),
+      edge('pick2', 'wave'), edge('wave', 'insert2'),
+      { ...edge('insert2', 'mate', 'Harmonic drive'), targetHandle: 'robot2' },
+    ],
+  };
+}
+function TaskGraph() {
+  const { current, patch } = useProject();
+  const initial = useMemo(() => graph(), []);
+  const [nodes, setNodes] = useState(() => restoreKnowledgeNodes(initial.nodes, current.knowledgeView));
+  const savedViewport = useRef(validKnowledgeViewport(current.knowledgeView?.viewport) ? { ...current.knowledgeView.viewport } : undefined);
+  const latest = useRef({ nodes, viewport: savedViewport.current, positionsDirty: false, viewportDirty: false });
+  const flush = () => {
+    const state = latest.current, change = {};
+    if (state.positionsDirty) change.positions = knowledgePositions(state.nodes);
+    if (state.viewportDirty && validKnowledgeViewport(state.viewport)) change.viewport = { ...state.viewport };
+    if (Object.keys(change).length) patch(current.id, project => ({ knowledgeView: { ...project.knowledgeView, ...change } }));
+    state.positionsDirty = false; state.viewportDirty = false;
+  };
+  const flushRef = useRef(flush); flushRef.current = flush;
+  useEffect(() => () => flushRef.current(), []);
+  const changeNodes = changes => {
+    const next = applyNodeChanges(changes, latest.current.nodes); latest.current.nodes = next; setNodes(next);
+    if (changes.some(c => c.type === 'position')) latest.current.positionsDirty = true;
+    if (changes.some(c => c.type === 'position' && c.dragging !== true)) flush();
+  };
+  const rememberViewport = (_, viewport) => {
+    if (validKnowledgeViewport(viewport)) { latest.current.viewport = { ...viewport }; latest.current.viewportDirty = true; }
+  };
+  return <ReactFlow nodes={nodes} edges={initial.edges} nodeTypes={nodeTypes}
+    defaultViewport={savedViewport.current} fitView={!savedViewport.current} fitViewOptions={{ padding: 0.15 }} minZoom={0.2} maxZoom={2}
+    nodesConnectable={false} deleteKeyCode={null} onNodesChange={changeNodes}
+    onMove={rememberViewport} onMoveEnd={(event, viewport) => { rememberViewport(event, viewport); flush(); }}>
+    <Background gap={24} color="#dae5f3" /><Controls showInteractive={false} />
+  </ReactFlow>;
+}
+export default function NodeGraph() {
+  const { current } = useProject();
+  return <div className="knowledge-graph"><div className="knowledge-toolbar"><h1>Skills &amp; Objects</h1><div className="knowledge-legend"><span>▭ Skill</span><span>⬡ Object</span><span>◎ Goal</span></div></div><div className="knowledge-canvas"><TaskGraph key={current.id} /></div><p className="knowledge-footnote">Each robot owns Pick and Insert · Dashed lines show skill ownership · Drag nodes to arrange</p></div>;
+}

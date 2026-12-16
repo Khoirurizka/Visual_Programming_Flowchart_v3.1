@@ -4,7 +4,7 @@ import SpeechRecognition, { useSpeechRecognition } from 'react-speech-recognitio
 
 const { ipcRenderer } = window.require("electron");
 
-function speechInput() {
+function useSpeechInput() {
     const {
         transcript,
         listening,
@@ -27,7 +27,7 @@ function speechInput() {
       );
       */
     try {
-        SpeechRecognition.startListening;
+        // Listening is started by the voice controls.
         console.log(transcript);
        /* if (response && response.data) {
             // Send the data to the renderer process
@@ -44,4 +44,4 @@ function speechInput() {
     }
 }
 
-export default speechInput;
+export default useSpeechInput;

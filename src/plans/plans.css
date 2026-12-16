@@ -1,0 +1,20 @@
+.vla-plans-page { height: calc(100vh - 140px); padding: 26px 440px 150px 26px; box-sizing: border-box; overflow-y: auto; }
+.vla-plans-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.vla-plan-panel { border-radius: 22px; background: #f8fafc; border: 1px solid #e1eaf5; overflow: hidden; box-shadow: 0 5px 18px #16365a0c; text-align: left; }
+.vla-plan-panel header { display: flex; align-items: center; gap: 10px; padding: 17px 20px; background: #1e40af; color: white; }
+.vla-plan-panel h2 { flex: 1; font-size: 16px; font-weight: 600; }
+.vla-plan-panel button { padding: 5px 9px; border-radius: 7px; font-size: 11px; }
+.vla-plan-panel header button:hover { background: #ffffff25; }
+.vla-plan-status { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 4px; font-size: 12px; color: #58708e; gap: 10px; }
+.vla-plan-status button { color: #1e40af; background: #e3edff; }
+.vla-plan-topic { color: #8093a9; font-size: 11px; padding: 0 18px 10px; overflow-wrap: anywhere; }
+.vla-plan-summary { padding: 8px 18px; color: #3d5775; font-size: 11px; }
+.vla-plan-table { max-height: 280px; overflow: auto; margin: 0 16px; border: 1px solid #e1e8f2; border-radius: 9px; }
+.vla-plan-table table { border-collapse: collapse; width: 100%; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vla-plan-table th, .vla-plan-table td { padding: 9px 12px; border-bottom: 1px solid #e6edf5; text-align: right; }
+.vla-plan-table thead th { position: sticky; top: 0; background: #eaf1fb; color: #41618c; }
+.vla-plan-table tbody tr:nth-child(even) { background: #f0f5fb; }
+.vla-plan-empty { min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; color: #91a0b5; font-size: 13px; }
+.vla-plan-empty small { font-size: 10px; }
+.vla-plan-note { padding: 12px 18px; color: #8191a7; font-size: 10px; }
+@media (max-width: 1200px) { .vla-plans-page { padding-right: 26px; } }

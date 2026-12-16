@@ -16,7 +16,7 @@ export const ContextProvider = ({ children }) => {
   const [themeSettings, setThemeSettings] = useState(false);
   const [activeSideBar, setActiveSideBar] = useState(true);
   const [isClicked, setIsClicked] = useState(initialState);
-  const [activeMenu, setActiveMenu] = useState(0);
+  const [activeMenu, setActiveMenu] = useState(3);
   const [frameReceived_ScrewDriver, setframeReceived_ScrewDriver] = useState(undefined);
   const [frameReceived_Gripper, setframeReceived_Gripper] = useState(undefined);
   const [frameReceived_BEV, setframeReceived_BEV] = useState(undefined);

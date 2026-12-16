@@ -24,6 +24,9 @@ function createMainWindow() {
     },
   });
 
+  // Hide the application menu for this window.
+  mainWindow.setMenu(null);
+
   // Open DevTools for debugging
   // mainWindow.webContents.openDevTools();
 

@@ -1,27 +1,32 @@
-import { ButtonProps } from "@syncfusion/ej2-react-popups";
-import React from "react";
-// import {PLYViewer} from "../components"
-const Interaction_menu = () => {
-    return (
-        <div className=" w-screen">
-            <div className="fixed top-44 right-10 bg-slate-50 h-[360px] w-400 p-4 shadow-lg rounded-3xl z-50">
-                <div className="relative -top-4 right-4  bg-blue-900 h-[60px] w-400 p-4 shadow-lg rounded-t-3xl z-51">
-                    <h2 className="text-lg font-semibold text-white">Robot 1 Plan</h2>
-                </div>
-                <p>Plan list</p>
-            </div>
-
-            <div className="fixed bottom-44 right-10 bg-slate-50 h-[360px] w-400 p-4 shadow-lg rounded-3xl z-50">
-                <div className="relative -top-4 right-4  bg-blue-900 h-[60px] w-400 p-4 shadow-lg rounded-t-3xl z-51">
-                    <h2 className="text-lg font-semibold text-white">Robot 2 Plan</h2>
-                </div>
-                <p>Plan list</p>
-            </div>
-            {/* <div style={{ width: '100vw' }}>
-                <PLYViewer/>
-            </div> */}
-        </div>
- 
-    );
+import React, { useMemo, useState } from 'react';
+import { useProject } from '../projects/ProjectProvider';
+import { useStateContext } from '../contexts/ContextProvider';
+import { defaultPlans } from '../plans/actionChunks';
+import MovablePlan from '../plans/MovablePlan';
+import { defaultViewer, defaultPlanPosition } from '../robots/robotConfig';
+import RobotViewer from '../robots/RobotViewer';
+import ViewerSettings from '../robots/ViewerSettings';
+import '../cameras/cameras.css';
+import '../plans/plans.css';
+import '../robots/robots.css';
+export default function Interaction_menu() {
+  const [fitRequest, setFitRequest] = useState(0);
+  const { current, patch } = useProject();
+  const { activeSideBar, activeMenu } = useStateContext();
+  const plans = current.plans || defaultPlans();
+  const viewer = useMemo(() => current.viewer || defaultViewer(), [current.viewer]);
+  const resetLayout = () => {
+    const defaults = defaultViewer();
+    patch(current.id, {
+      viewer: { ...defaults, robots: defaults.robots.map((r, i) => ({ ...r, source: viewer.robots[i].source || r.source, packages: viewer.robots[i].packages })) },
+      plans: plans.map((p, i) => ({ ...p, minimized: false, panelPosition: defaultPlanPosition(i) })),
+    });
+    window.dispatchEvent(new Event('vola:reset-floating-layout'));
+    setFitRequest(n => n + 1);
+  };
+  return <div className="vla-robot-stage" style={{ width: `calc(100vw - ${activeSideBar ? 288 : 0}px)` }}>
+    <RobotViewer config={viewer} fitRequest={fitRequest} visible={activeMenu === 3} />
+    <ViewerSettings onReset={resetLayout} onFit={() => setFitRequest(n => n + 1)} key={current.id} config={viewer} onChange={next => patch(current.id, { viewer: next })} />
+    {plans.slice(0, viewer.count).map((config, i) => <MovablePlan key={`${current.id}-${i}`} config={config} index={i} onChange={next => patch(current.id, { plans: plans.map((p, j) => i === j ? next : p) })} />)}
+  </div>;
 }
-export default Interaction_menu

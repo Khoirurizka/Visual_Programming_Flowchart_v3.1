@@ -1,3 +1,5 @@
+import FloatingPanel from '../components/FloatingPanel/FloatingPanel';
+import { useProject } from '../projects/ProjectProvider';
 import React, { useEffect, useState, useRef } from 'react';
 import { Send, Mic, XCircle } from 'react-feather';
 import { TooltipComponent } from '@syncfusion/ej2-react-popups';
@@ -20,6 +22,8 @@ import { Riple } from 'react-loading-indicators';
 const { ipcRenderer } = window.require("electron");
 
 const Home_menu = () => {
+  const { activeMenu } = useStateContext();
+  const { current, busy: isWaitingLLMReply, beginPrompt, failPrompt } = useProject();
   const [messageUser, setMessageUser] = useState("");
   const [messageUserVoice, setMessageUserVoice] = useState("");
   const [detectedLanguage, setDetectedLanguage] = useState("");
@@ -35,23 +39,12 @@ const Home_menu = () => {
   const [blobDuration, setBlobDuration] = useState(0);
   const [audioUrl, setAudioUrl] = useState(0);
   const [audCurrentTime, setAudCurrentTime] = useState(0);
-  const [isWaitingLLMReply, setIsWaitingLLMReply] = useState(false);
+
+
+  useEffect(() => { setMessageUser(''); setMessageUserVoice(''); }, [current.id]);
 
   /// Chat History
   const chatRef = useRef();
-
-  useEffect(() => {
-    ipcRenderer.on("response_from_LLM", (event, jsonData) => {
-      try {
-        //console.log("Received data from main process msg:", jsonData);
-        handleWriteLLMResponse(jsonData.LLM_response);
-
-      } catch (error) {
-        console.error("Error parsing JSON data:", error);
-      }
-    });
-  }, []);
-
 
   const handleDrawUserPrompt = (messageUser) => {
     if (chatRef.current) {
@@ -60,17 +53,12 @@ const Home_menu = () => {
     }
   }
 
-  const handleCreateLoadingResponse = () => {
-    setIsWaitingLLMReply(true);
-  }
-
-  const handleWriteLLMResponse = (responseText) => {
-    if (chatRef.current) {
-      setIsWaitingLLMReply(false);
-      chatRef.current.addMessage(responseText, "assistant");
-    }
+  const submitPrompt = (text) => {
+    if (!text.trim() || isWaitingLLMReply) return;
+    beginPrompt();
+    handleDrawUserPrompt(text);
+    sendPromptToLLMServer(text, frameReceived_ScrewDriver).catch(() => failPrompt('The prompt could not be sent. Check the backend connection and try again.'));
   };
-
 
   //Voice Input
   //Animation Play
@@ -190,21 +178,15 @@ const Home_menu = () => {
   }, [blob]);
 
   return (
-    <div className=" w-screen">
-      <div className="fixed top-72 right-10 bg-slate-50 h-[600px] w-96  shadow-lg rounded-3xl z-50 ">
-        <div className="relative  bg-blue-900 h-[60px] w-96 p-4 shadow-lg rounded-t-3xl z-51">
-          <h2 className="text-lg font-semibold text-white">Log Prompts</h2>
-        </div>
-        <div className="fixed w-[352px] h-[500px] m-4 overflow-y-auto">
-          <ChatHistory ref={chatRef} />
+    <div style={{ width: '100%' }}>
+      <FloatingPanel>
+          <ChatHistory key={current.id} ref={chatRef} />
           {isWaitingLLMReply && (
             <div className="pt-[20px] my-4">
               <Riple color={["#002871", "#003aa4", "#004cd7", "#0b61ff"]} />
             </div>
           )}
-        </div>
-
-      </div>
+      </FloatingPanel>
 
       <div className="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-slate-50 p-4 shadow-lg rounded-2xl z-50 w-[800px]" style={{ borderRadius: '30px' }}>
 
@@ -222,10 +204,9 @@ const Home_menu = () => {
             mouseTrail={true}
             opensOn="Hover"  >
             <button onClick={() => {
-              sendPromptToLLMServer(messageUser, frameReceived_ScrewDriver);
-              handleDrawUserPrompt(messageUser);
+              submitPrompt(messageUser);
               setMessageUser("");
-              handleCreateLoadingResponse();
+              
             }}
               disabled={messageUser.trim() === "" || isWaitingLLMReply}
               className="px-4 py-2 rounded-full bg-transparent hover:bg-gray-100">
@@ -362,11 +343,10 @@ const Home_menu = () => {
               mouseTrail={true}
               opensOn="Hover"  >
               <button onClick={() => {
-                sendPromptToLLMServer(messageUserVoice, frameReceived_ScrewDriver);
-                handleDrawUserPrompt(messageUserVoice);
+                submitPrompt(messageUserVoice);
 
                 setMessageUserVoice("");
-                handleCreateLoadingResponse();
+                
               }}
                 disabled={messageUserVoice.trim() === ""  || isWaitingLLMReply}
                 className="px-4 py-2 rounded-full bg-transparent ">
@@ -385,8 +365,8 @@ const Home_menu = () => {
           </div>
         </div>
       </div>
-      <div className="graph-flowchart">
-        <DiagramComponent />
+      <div className="graph-flowchart" style={{ display: activeMenu === 0 ? 'block' : 'none' }}>
+        <DiagramComponent key={current.id} />
       </div>
     </div>
   );

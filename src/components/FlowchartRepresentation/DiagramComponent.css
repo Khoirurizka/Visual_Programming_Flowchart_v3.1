@@ -1,5 +1,8 @@
-.graph-panel {
-    width: 100wh;
-    height: 92vh;
-    background-color: rgba(255, 255, 255, 0);
-  }
+.graph-panel { width: calc(100vw - 288px); height: calc(100vh - 140px); position: relative; background: white; }
+.vola-task { width: 260px; border: 2px solid #1e40af; border-radius: 10px; padding: 12px; box-shadow: 0 4px 12px #0001; }
+.vola-task input { display: block; width: 100%; text-align: center; background: transparent; outline: none; color: #101d2f; }
+.vola-task input:first-of-type { font-weight: 600; }
+.vola-terminal { border-radius: 50px; }
+.vola-decision { border: 3px double #1e40af; }
+.vola-graph-toolbar { position: absolute; top: 16px; left: 16px; z-index: 5; display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.vola-graph-toolbar button { background: #1e40af; color: white; padding: 8px 14px; border-radius: 8px; }

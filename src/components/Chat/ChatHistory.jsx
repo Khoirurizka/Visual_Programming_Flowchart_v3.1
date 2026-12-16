@@ -1,10 +1,13 @@
+import { useProject } from '../../projects/ProjectProvider';
 // ChatHistory.jsx
 import React, { useState,useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { MessageBox } from 'react-chat-elements';
 import 'react-chat-elements/dist/main.css';
 
 const ChatHistory = forwardRef((props, ref) => {
-  const [messages, setMessages] = useState([]);
+  const { current, patch } = useProject();
+  const messages = current.messages;
+  const setMessages = update => patch(current.id, p => ({ messages: typeof update === 'function' ? update(p.messages) : update }));
   const bottomRef = useRef(null); // For auto-scroll
 
   const addMessage = (text, sender = 'user', loading = false) => {
@@ -59,6 +62,7 @@ const ChatHistory = forwardRef((props, ref) => {
   {messages.map((msg, index) => (
 
       <MessageBox
+        key={index}
         position={msg.position}
         type="text"
         text={ msg.loading ? (
@@ -71,7 +75,7 @@ const ChatHistory = forwardRef((props, ref) => {
           <div className="text-justify">{msg.text}</div>
         )}
         title={msg.title}
-        date={msg.date}
+        date={new Date(msg.date)}
       />
   ))}
         <div ref={bottomRef} />

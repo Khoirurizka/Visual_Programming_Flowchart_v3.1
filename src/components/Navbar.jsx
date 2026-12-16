@@ -1,79 +1,27 @@
-import { ButtonProps } from "@syncfusion/ej2-react-popups";
-import React from "react";
-import { TooltipComponent } from '@syncfusion/ej2-react-popups';
-import { logo, home_menu, kowlagebase_menu, cam_menu, interaction_menu } from '../assets'
-import "./Navbar.css";
+import forcesTorquesIcon from '../assets/icons/forces-torques.svg';
+import React from 'react';
+import { Menu, Folder } from 'react-feather';
+import { logo, home_menu, kowlagebase_menu, cam_menu, interaction_menu } from '../assets';
 import { useStateContext } from '../contexts/ContextProvider';
-import { useNavigate } from 'react-router-dom';
-
-const Navbar = () => {
-    const { activeSideBar, setActiveSideBar,activeMenu, setActiveMenu } = useStateContext();
-
-    //const navigate = useNavigate();
-    return (
-
-        <div className="navbar">
-            <div className="h-fit">
-                <TooltipComponent
-                    content="Show/Hide Menu"
-                    position="BottomRight"
-                    mouseTrail={true}
-                    opensOn="Hover"
-                >
-                    <button type='button' onClick={() => activeSideBar ? setActiveSideBar(false) : setActiveSideBar(true)} className='text-3xl  hover:drop-shadow-xl '>
-                        <img src={logo} alt="" className="w-auto h-20 ml-0" draggable={false} />
-                    </button>
-                </TooltipComponent>
-            </div>
-            <div className="flex justify-center items-center ml-10">
-                <TooltipComponent
-                    content="Home"
-                    position="BottomRight"
-                    mouseTrail={true}
-                    opensOn="Hover"                >
-                    <button type='button' onClick={() => setActiveMenu(0)} className='text-3xl p-3 hover:drop-shadow-xl hover:bg-light-gray text-white'
-                        style={{ background: 'transparent', borderRadius: '50%' }}
-                    >
-                        <img src={home_menu} alt="" className="w-auto h-12" draggable={false} />
-                    </button>
-                </TooltipComponent>
-
-                <TooltipComponent
-                    content="Camera"
-                    position="BottomRight"
-                    mouseTrail={true}
-                    opensOn="Hover"                >
-                    <button type='button' onClick={() => setActiveMenu(1)} className='text-3xl p-3 hover:drop-shadow-xl hover:bg-light-gray text-white'
-                        style={{ background: 'transparent', borderRadius: '50%' }}
-                    >
-                        <img src={cam_menu} alt="" className="w-auto h-12" draggable={false} />
-                    </button>
-                </TooltipComponent>
-                <TooltipComponent
-                    content="Knowledge"
-                    position="BottomRight"
-                    mouseTrail={true}
-                    opensOn="Hover"                >
-                    <button type='button' onClick={() => setActiveMenu(2)} className='text-3xl p-3 hover:drop-shadow-xl hover:bg-light-gray text-white'
-                        style={{ background: 'transparent', borderRadius: '50%' }}
-                    >
-                        <img src={kowlagebase_menu} alt="" className="w-auto h-12" draggable={false} />
-                    </button>
-                </TooltipComponent>
-                <TooltipComponent
-                    content="Robot Skills"
-                    position="BottomRight"
-                    mouseTrail={true}
-                    opensOn="Hover"                >
-                    <button type='button' onClick={() => setActiveMenu(3)} className='text-3xl p-3 hover:drop-shadow-xl hover:bg-light-gray text-white'
-                        style={{ background: 'transparent', borderRadius: '50%' }}
-                    >
-                        <img src={interaction_menu} alt="" className="w-auto h-12" draggable={false} />
-                    </button>
-                </TooltipComponent>
-            </div>
-        </div>
-
-    );
+import { useProject } from '../projects/ProjectProvider';
+import './Navbar.css';
+const menus = [
+  { id: 0, label: 'Home', icon: home_menu },
+  { id: 2, label: 'Skills & Objects', icon: kowlagebase_menu },
+  { id: 1, label: 'Cameras', icon: cam_menu },
+  { id: 4, label: 'Forces & Torques', icon: forcesTorquesIcon },
+  { id: 3, label: 'VLA Actions', icon: interaction_menu },
+];
+export default function Navbar() {
+  const { activeSideBar, setActiveSideBar, activeMenu, setActiveMenu } = useStateContext();
+  const { current } = useProject();
+  return <div className="vola-navbar">
+    <div className="vola-brand-group">
+      <button className="vola-sidebar-toggle" title="Toggle projects" aria-label="Toggle projects" aria-expanded={activeSideBar} onClick={() => setActiveSideBar(!activeSideBar)}><Menu size={20} /></button>
+      <img className="vola-brand-logo" src={logo} alt="Hucenrotia Lab" draggable={false} />
+    </div>
+    <div className="vola-header-divider" />
+    <nav className="vola-nav-group" aria-label="Main navigation">{menus.map(menu => <button key={menu.label} type="button" title={menu.label} aria-label={menu.label} aria-current={activeMenu === menu.id ? 'page' : undefined} className={`vola-menu-button ${activeMenu === menu.id ? 'is-active' : ''}`} onClick={() => setActiveMenu(menu.id)}><img src={menu.icon} alt="" draggable={false} /><span>{menu.label}</span></button>)}</nav>
+    <div className="vola-header-project" title={current.name}><span className="vola-header-monogram">VOLA</span><span className="vola-header-project-name"><Folder size={14} /><span>{current.name}</span></span></div>
+  </div>;
 }
-export default Navbar

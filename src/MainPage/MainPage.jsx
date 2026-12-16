@@ -1,3 +1,4 @@
+import Forces_menu from '../pages/Forces_menu';
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { FiSettings } from 'react-icons/fi';
@@ -18,13 +19,13 @@ const MainPage = () => {
 
 
           <div className={`dark:bg-main-bg bg-main-bg min-h-screen w-full`}>
-            <header className="h-28 w-full bg-gradient-to-r from-blue-950 to-blue-800 flex items-center">
-              <div className='navbar mt-2  '>
+            <header className="vola-header">
+              <div style={{ width: '100%', height: '100%' }}>
                 <Navbar />
               </div>
             </header>
             <header className="h-7 w-full bg-white flex items-center drop-shadow-xl">
-              <div className='navbar mt-0  font-normal text-sm'>
+              <div className='mt-0 font-normal text-sm' style={{ paddingLeft: 24 }}>
                 Developed by Hucenrotia Human-Centered Robotics and Automation Lab
               </div>
 
@@ -35,21 +36,18 @@ const MainPage = () => {
                   <Sidebar />
                 </div>
               ) : (
-                <div className='w-0 dark:bg-secondary-dark-bg'>
-                  <Sidebar />
-                </div>
+                null
               )}
 
-              <div className={`dark:bg-main-bg bg-main-bg  ${activeSideBar ? 'ml-72 w-[100%-316px]' : ' ml-0 w-full'}`} >
+              <div className="dark:bg-main-bg bg-main-bg" style={{ marginLeft: activeSideBar ? 288 : 0, width: `calc(100vw - ${activeSideBar ? 288 : 0}px)`, minWidth: 0 }} >
                 <div>
-                  <div style={{ display: activeMenu === 0 ? 'block' : 'none' }}>
-                    <Home_menu />
-                  </div>
+                  <Home_menu />
+                  {activeMenu === 4 && <Forces_menu />}
                   <div style={{ display: activeMenu === 1 ? 'block' : 'none' }}>
                     <Cam_menu />
                   </div>
                   <div style={{ display: activeMenu === 2 ? 'block' : 'none' }}>
-                    <Knowlage_menu />
+                    {activeMenu === 2 && <Knowlage_menu />}
                   </div>
                   <div style={{ display: activeMenu === 3 ? 'block' : 'none' }}>
                     <Interaction_menu />
