@@ -9,49 +9,78 @@
 <p align="center">
   <img src="assets/2.%20Skills.png" alt="Skills" width="800">
   <br>
-  <em>Figure 2. Skills interface.</em>
+  <em>Figure 2. Skills and objects view.</em>
 </p>
 
 <p align="center">
   <img src="assets/3.%20Camera.png" alt="Camera" width="800">
   <br>
-  <em>Figure 3. Camera interface.</em>
+  <em>Figure 3. Camera dashboard.</em>
 </p>
 
 <p align="center">
   <img src="assets/4.%20Force%20and%20torque.png" alt="Force and torque" width="800">
   <br>
-  <em>Figure 4. Force and torque monitoring interface.</em>
+  <em>Figure 4. Force and torque monitoring dashboard.</em>
 </p>
 
 <p align="center">
   <img src="assets/5.%20VLA%20actions.png" alt="VLA actions" width="800">
   <br>
-  <em>Figure 5. VLA actions interface.</em>
+  <em>Figure 5. VLA actions view.</em>
 </p>
 
-A software system for controlling a dual-arm robot. It features learning capabilities from both text and voice inputs to generate a visual programming graph, which is integrated with ROS2 and capable of learning new skills. The system is designed to be highly accessible, even for unskilled users. The core of its learning capability lies in its integration with a PDDL or GNN solver and a Large Language Model (LLM). These components work together to produce a graph representing action skills. These action skills are linked to ROS2 functions that generate real robot motion. Moreover, the system can acquire skills from previous actions and also generate new ones using a diffusion model.
+A software system for dual-arm robot control that enables users to create visual programming graphs through text and voice commands. Integrated with ROS 2, the system supports learning new skills and is designed to be accessible to users without robotics or programming experience. It combines a high-level Large Language Model (LLM) for task planning with a low-level Vision Language Action (VLA) model for execution. The LLM organizes action skills into a flowchart, while the VLA model generates the action chunks needed to execute each skill.
 
 ---
 
-## Prerequisite
-Please install ros2
-```
+## Prerequisites
+
+Install ROS 2 before proceeding by following the [official ROS 2 Humble installation guide](https://docs.ros.org/en/humble/Installation.html).
+
+Then run the following commands in Bash to install Node.js and the project dependencies.
+
+### Install Node.js
+
+```bash
+# Install Node Version Manager (nvm).
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
 source ~/.bashrc
+
+# Install and use Node.js 18.19.
 nvm install 18.19
 nvm use 18.19
 nvm alias default 18.19
+
+# Verify the Node.js and npm versions.
 node -v
+npm -v
+```
+
+### Install project dependencies
+
+Run the following command from the project root:
+
+```bash
 npm install --legacy-peer-deps
+```
+
+### Install ROS2 dependencies
+
+Run this command:
+
+```bash
+sudo apt install ros-$ROS_DISTRO-rosbridge-server
 ```
 
 ---
 
 ## How to run
 
-```
-source ~/Nurdin_VLA/RDT_VLA_Nurdin_v2/ws_tm5_700_sim/ws_ros2/install/setup.bash
+From the project root, source the ROS 2 workspace and launch Vola UI:
+
+```bash
+source <ws_ros2>/install/setup.bash
 npm run vola:run
 ```
 
@@ -59,34 +88,17 @@ npm run vola:run
 
 ## Projects
 
-- Enter a name and click New Project for an empty prompt history and flowchart.
-- Click a project in the sidebar to restore its history, node positions, connections, and viewport.
-- Edits save automatically to localStorage on this computer.
-- Export Project downloads a `.vola.json` file containing the active project's history and graph.
-- Import Project imports a backup as a separate project, preserving existing projects.
-- Export backups before clearing application data or moving to another computer. Local saves are tied to the app's browser profile and origin.
-- Switching or creating projects is disabled while a prompt is pending. A failed request adds a visible message and unlocks project controls; requests time out after two minutes.
+- Click **New Project** and enter a project name.
+- Select an existing project from the sidebar to open it.
+- Project data is saved automatically to `localStorage`.
+- Click **Export Project** to download a `.vola.json` backup containing the active project's history and graph.
+- Click **Import Project** to restore a backup as a separate project, preserving existing projects.
 
-## Flowchart
+> [!IMPORTANT]
+> Export project backups before clearing application data or moving to another computer. Local saves are tied to the application's browser profile and origin.
 
-Generated backend nodeDataArray/linkDataArray payloads are converted automatically, preserving command, argument, category, color, and edge labels. A top-down layout is applied when positions are absent. Existing loc coordinates are respected.
-
-Drag nodes, edit command and argument fields, connect handles, zoom, pan, use Fit View, and select nodes or edges then press Backspace to delete. Add Step inserts a process node. Changes are saved in the active project. These are local diagram edits; they are not sent back to the planner or executed on robots.
-
-## Validation
-
-```bash
-CI=true npm test -- --watchAll=false --runInBand --runTestsByPath src/projects/ProjectProvider.test.jsx
-GENERATE_SOURCEMAP=false npm run build
-```
-
-The original Create React App sample App.test.js is unrelated to the application and still expects a Learn React link. Use the focused project tests above.
-
-Live robot execution, cameras, voice service and the external LLM backend require the original external services and were not integration tested here.
-
-## Skills & Objects view
-
-Node positions, pan, and zoom are saved automatically per project after movement ends and when leaving the tab. Returning to the tab or reopening Vola restores the latest view instead of fitting the graph again. Project exports and imports include this view. Projects without a saved view use the initial fitted layout.
+> [!WARNING]
+> Creating or switching projects is disabled while a prompt is pending.
 
 ---
 
@@ -100,157 +112,355 @@ POST http://127.0.0.2:8000/user_prompt_to_LLM_GNN
 
 ---
 
-# Camera dashboard
+## Flowchart High-Level Plan
 
-Four cameras appear in a 2×2 grid. Default names are Cam 1, Cam 2, Cam 3, Cam 4.
+Generated backend nodeDataArray and linkDataArray payloads are converted automatically, preserving commands, arguments, categories, colors, and edge labels. A top-down layout is applied when node positions are missing. Existing loc coordinates are preserved.
 
-Click the gear on any card to edit its name, ROS 2 image topic, message type, and rosbridge address. Apply stores these settings in the active project. Settings are included in project export/import. Existing projects without camera settings receive defaults. Camera images themselves are not saved.
+You can drag nodes, edit command and argument fields, connect handles, zoom, pan, and use Fit View. To delete a node or edge, select it and press Backspace. Click Add Step to insert a process node.
 
-Start rosbridge on the computer running ROS 2 (source your ROS installation and workspace first):
-
-```bash
-sudo apt install ros-$ROS_DISTRO-rosbridge-server
-ros2 launch rosbridge_server rosbridge_websocket_launch.xml
-```
-
-Use ws://localhost:9090 when ROS 2 runs on this computer, or ws://ROBOT_IP:9090 for a remote computer. The bridge must share the camera publishers' ROS domain and network. Verify publishers with:
-
-```bash
-ros2 topic list -t
-ros2 topic info /camera1/image_raw -v
-```
-
-Set the exact published topic and message type, then click Connect. Changing the topic changes Vola's subscription; it does not rename the publisher's ROS topic. The client reconnects after a connection loss and shows stale-frame status after five seconds without new frames.
-
-Supported messages:
-
-- sensor_msgs/msg/Image: rgb8, bgr8, rgba8, bgra8, mono8. Row padding is handled.
-- sensor_msgs/msg/CompressedImage: JPEG or PNG. Prefer compressed topics for high-resolution streams.
-
-Depth images, compressedDepth, Bayer encodings and H.264 video are not supported. Convert these to a supported display image topic first.
-
-This dashboard uses rosbridge WebSocket subscriptions. The original fixed HTTP image capture endpoints are not connected to these configurable camera cards. Camera VLM text panels were removed from this view; this update does not generate camera descriptions.
-
-The floating prompt input and Log Prompts remain visible on the camera page. On wide windows the camera grid reserves space for Log Prompts. Narrow windows keep two columns and may have overlap with floating panels.
-
-Tested: image conversion, default configuration, validation, project persistence and import. Live ROS 2 camera hardware was not available for end-to-end testing.
-
-## Camera grid sizing and FPS
-
-The camera page now uses an exact 2×2 grid constrained to the page height, with the lower 150px kept clear for floating prompt controls. Rows and previews can shrink with the viewport; full frames use contain sizing and may have empty bars to preserve aspect ratio. Camera images and cards do not require page scrolling. Camera settings open as a separate overlay inside their card.
-
-Live status includes spaced incoming-stream FPS, sampled once per second. This measures accepted image messages received by the UI, not the publisher's hardware rate or browser repaint rate. The existing rosbridge throttle_rate of 100ms remains unchanged.
-
-## Responsive previews (current implementation)
-
-Each active camera has a dedicated Web Worker. Its ROS WebSocket, JSON parsing, raw pixel conversion / JPEG decoding and OffscreenCanvas drawing run off the UI thread. Only status transitions and once-per-second preview FPS update React.
-
-The worker retains at most one newest pending image while decoding. Older pending frames are replaced rather than queued. The canvas is resized only when the preview dimensions change. Raw images are sampled directly to the preview resolution (up to 960 pixels wide); source/published images are unchanged.
-
-Each camera's settings now include a Preview limit (FPS), from 1 to 30; default 15. This configures rosbridge's subscription throttle. It is a requested maximum, not a guaranteed frame rate. Camera subscriptions pause when leaving the Cameras page, and resume when returning; saved connection preferences remain intact.
-
-The FPS badge now measures frames actually drawn by the preview worker. Source publishing rate must be checked separately with ros2 topic hz. Full-resolution raw image transport can still saturate the bridge or network; a JPEG CompressedImage topic remains the efficient option for high-resolution multi-camera previews.
-
-Electron with OffscreenCanvas support is required (the project already uses Electron 35). A clear status is shown if worker/canvas support is unavailable. Camera workers are terminated on disconnect, project switch or page exit.
-
-## 30 FPS and binary transport
-
-New camera configurations now default to a 30 FPS preview limit and CBOR binary transport. Existing saved FPS selections are preserved: open each camera's settings, select Binary (CBOR), set Preview limit to 30, and Apply. Install updated npm dependencies before running this release.
-
-CBOR carries image byte arrays directly instead of converting them to base64 JSON. Decoding remains in the camera worker. JSON compatibility mode is available for older bridge installations. The implementation accepts either text JSON or binary CBOR and has tests for typed byte arrays.
-
-The displayed FPS is actual preview output. A source publishing 6 Hz cannot yield 30 unique camera frames per second. If the ROS source is raised to 30 Hz, the UI requests up to 30 FPS; performance still depends on image resolution, bridge throughput and hardware. The simulated 30 FPS test verifies scheduling and decoding, not real ROS/network throughput.
-
-## Log Prompts movement area
-
-The Cameras page reserves an adaptive column on the right for Log Prompts. The camera grid is sized outside that column, including when Log Prompts is minimized. Pointer dragging, arrow-key movement, saved camera positions, window resizing and sidebar toggling all use the same movement bounds.
-
-The panel stays below the header and above the bottom prompt controls. It can shrink vertically to fit shorter windows. Camera-page positions are stored separately from the panel's free position on other pages; other tabs retain their normal movement behavior.
+Changes are saved in the active project. These edits affect only the local diagram; they are not sent back to the planner or executed on the robots.
 
 ---
 
-## Forces & Torques
+## Skills & Objects view
 
-Opening Forces & Torques subscribes to these defaults through rosbridge at ws://localhost:9090:
+This tab displays a graph of robot skills, objects, and their relationships. It helps you explore which skills are associated with each object and how they connect.
 
-| Sensor | Topic |
-| --- | --- |
-| Force / Torque 1 | /eef_force_sensors |
-| Force / Torque 2 | /eef_force_sensors_2 |
+---
 
-Each sensor shows Fx/Fy/Fz in N, Tx/Ty/Tz in N·m, vector magnitudes, two 10-second history charts, incoming update rate and the source frame where provided. Values remain in the publisher's frame; no transform or calibration is applied.
+## Camera Dashboard
 
-The gear button edits the sensor name, topic, bridge address and message type. Settings are saved per project and included in export/import. Live samples are transient. Closing the tab unsubscribes; reopening reconnects unless you saved the sensor as disconnected.
+Displays camera feeds from the robots’ environment in a 2×2 grid, providing up to four views of the workspace. Each camera supports customizable communication settings and connects through rosbridge WebSocket subscriptions.
 
-Auto-detect leaves type resolution to rosbridge and recognizes geometry_msgs/msg/WrenchStamped, geometry_msgs/msg/Wrench, and six-value Float32MultiArray/Float64MultiArray payloads in this order:
+### Camera Configuration
 
-```text
-[Fx, Fy, Fz, Tx, Ty, Tz]
-```
+#### 1. Start rosbridge
 
-For array messages the publisher must provide SI units. Unknown payloads produce a visible format error. Use the explicit message-type selector if necessary. Start the publishers before connecting when using automatic type resolution.
-
-The subscriber requests at most 50 Hz, retains at most 600 samples / 10 seconds, and updates UI/charts at 10 Hz. Incoming rates refer to this subscription. Sensor settings overlay their own panel; the right column remains reserved for Log Prompts, as on Cameras.
-
-Start the existing rosbridge server in your ROS terminal:
+On the computer running ROS 2, open a terminal and run:
 
 ```bash
+cd <ros_ws>
+source install/setup.bash
 ros2 launch rosbridge_server rosbridge_websocket_launch.xml
 ```
 
-Inspect your actual publisher types if needed:
+Replace `<ros_ws>` with your ROS 2 workspace path.
+
+#### 2. Configure a camera
+
+Click the **gear icon** on a camera card to configure:
+
+| Setting | Description |
+| --- | --- |
+| **Display name** | Name shown on the camera card. |
+| **ROS 2 image topic** | Exact topic published by the camera. |
+| **Message type** | Message type used by the published topic. |
+| **rosbridge address** | WebSocket address of the rosbridge server. |
+| **Preview limit** | Maximum preview frame rate. |
+| **Transport** | Format used to transfer image data. |
+
+> [!NOTE]
+> Use `ws://localhost:9090` when ROS 2 runs on the same computer, or `ws://ROBOT_IP:9090` for a remote computer. The bridge must use the same ROS domain and network as the camera publishers.
+
+#### 3. Apply settings and connect
+
+Click **Apply** to save the settings in the active project, then click **Connect** to display the camera feed. Repeat for each camera.
+
+> [!NOTE]
+> Changing the topic updates Vola’s subscription; it does not rename the publisher’s ROS topic.
+
+#### 4. Monitor the connection
+
+The client reconnects automatically after a connection loss. A stale-frame status appears after five seconds without new frames.
+
+### Preview Limit and Transport
+
+| Setting | Option | Description |
+| --- | --- | --- |
+| **Preview limit** | FPS limit | Sets the maximum preview frame rate. The default is **30 FPS**. Actual FPS depends on the camera’s publishing rate, image resolution, network throughput, and hardware. |
+| **Transport** | Binary (CBOR) | Transfers image data as binary byte arrays without base64 conversion. This is the default format. |
+| **Transport** | JSON | Transfers image data as JSON with base64-encoded image bytes for compatibility with older rosbridge installations. |
+
+> [!NOTE]
+> A camera publishing at 6 Hz provides at most 6 unique frames per second, even when the preview limit is set to 30 FPS.
+
+### Saved Settings
+
+Camera settings are saved in the active project and included in project exports and imports. Existing projects without camera settings receive defaults. Camera images themselves are not saved.
+
+> [!NOTE]
+> Use `ws://localhost:9090` when ROS 2 runs on the same computer, or `ws://ROBOT_IP:9090` when it runs on a remote computer. The bridge must use the same ROS domain and network as the camera publishers.
+>
+> Verify the publishers with:
+>
+> ```bash
+> ros2 topic list -t
+> ros2 topic info /camera1/image_raw -v
+> ```
+>
+> The displayed FPS reflects actual preview output. A camera publishing at 6 Hz can provide at most 6 unique frames per second, even when the preview limit is set to 30 FPS.
+>
+> Supported messages:
+> - sensor_msgs/msg/Image: rgb8, bgr8, rgba8, bgra8, mono8. Row padding is handled.
+> - sensor_msgs/msg/CompressedImage: JPEG or PNG. Prefer compressed topics for high-resolution streams.
+
+> [!WARNING]
+> Depth images, compressedDepth, Bayer encodings and H.264 video are not supported. Convert these to a supported display image topic first.
+
+---
+
+## Forces & Torques Monitoring Dashboard
+
+Displays live force and torque measurements from two sensors through rosbridge WebSocket subscriptions. Each sensor panel shows individual axis values, vector magnitudes, history charts, the incoming update rate, and the source frame when available.
+
+### Sensor Configuration
+
+#### 1. Start rosbridge
+
+On the computer running ROS 2, open a terminal and run:
+
+```bash
+cd <ros_ws>
+source install/setup.bash
+ros2 launch rosbridge_server rosbridge_websocket_launch.xml
+```
+
+> [!NOTE]
+> Replace `<ros_ws>` with your ROS 2 workspace path.
+
+#### 2. Configure a sensor
+
+Click the **gear icon** on a sensor panel to configure:
+
+| Setting | Description |
+| --- | --- |
+| **Display name** | Name shown on the sensor panel. |
+| **ROS 2 topic** | Exact topic published by the force/torque sensor. |
+| **Message type** | Select automatic detection or an explicit message type. |
+| **rosbridge address** | WebSocket address of the rosbridge server. |
+
+The dashboard uses these default topics:
+
+| Sensor | Topic |
+| --- | --- |
+| **Force / Torque 1** | `/eef_force_sensors` |
+| **Force / Torque 2** | `/eef_force_sensors_2` |
+
+> [!NOTE]
+> Use `ws://localhost:9090` when ROS 2 runs on the same computer, or `ws://ROBOT_IP:9090` for a remote computer. The bridge must use the same ROS domain and network as the sensor publishers.
+
+#### 3. Verify the publishers
+
+Check the message types published on your sensor topics:
 
 ```bash
 ros2 topic type /eef_force_sensors
 ros2 topic type /eef_force_sensors_2
 ```
 
-A short manual test:
+Select the matching message type in the sensor settings, or use **Auto-detect**.
 
-```bash
-ros2 topic pub --rate 20 /eef_force_sensors geometry_msgs/msg/WrenchStamped \
-  '{header: {frame_id: tool0}, wrench: {force: {x: 3.0, y: 4.0, z: 0.0}, torque: {x: 0.1, y: -0.2, z: 0.3}}}'
+> [!NOTE]
+> Start the publishers before connecting when using **Auto-detect**, so rosbridge can resolve the message type.
+
+#### 4. Connect and monitor
+
+Opening the tab subscribes to the configured sensors unless a sensor was saved as disconnected. Each sensor displays:
+
+| Measurement | Description |
+| --- | --- |
+| **Force** | `Fx`, `Fy`, and `Fz` in newtons (N). |
+| **Torque** | `Tx`, `Ty`, and `Tz` in newton-metres (N·m). |
+| **Vector magnitudes** | Magnitudes of the force and torque vectors. |
+| **History charts** | Separate force and torque charts covering up to 10 seconds. |
+| **Incoming update rate** | Rate of messages received by the dashboard subscription. |
+| **Source frame** | Publisher’s frame identifier, when provided. |
+
+Closing the tab unsubscribes from the sensors. Reopening it reconnects unless a sensor was saved as disconnected.
+
+> [!NOTE]
+> Measurements remain in the publisher’s coordinate frame. No coordinate transform or calibration is applied.
+
+### Supported Message Types
+
+| Message type | Expected payload |
+| --- | --- |
+| `geometry_msgs/msg/WrenchStamped` | Force and torque values with a header and source frame. |
+| `geometry_msgs/msg/Wrench` | Force and torque values without a header. |
+| `std_msgs/msg/Float32MultiArray` | Six values ordered as shown below. |
+| `std_msgs/msg/Float64MultiArray` | Six values ordered as shown below. |
+
+Array messages must contain values in this order:
+
+```text
+[Fx, Fy, Fz, Tx, Ty, Tz]
 ```
 
-The force magnitude should be 5 N.
+**Auto-detect** leaves message-type resolution to rosbridge. Payload recognition checks stamped wrench, wrench, and then six-value array formats.
 
-Validation covers parsing, magnitudes, invalid payloads, bounded history, batched updates, reconnection, cleanup and project import. Live robot ROS streams were not available for integration testing.
+> [!NOTE]
+> Array publishers must provide force in N and torque in N·m. Use the explicit message-type selector if automatic detection does not resolve the format.
+
+> [!WARNING]
+> Unsupported or malformed payloads produce a visible format error.
+
+### Update Rate and History
+
+| Setting | Limit |
+| --- | --- |
+| **Requested subscription rate** | Up to **50 Hz**. |
+| **Stored history** | Up to **600 samples**, covering at most **10 seconds**. |
+| **UI and chart refresh rate** | **10 Hz**. |
+
+The displayed incoming rate reflects messages received by this subscription.
+
+### Saved Settings
+
+Sensor settings are saved per project and included in project exports and imports. Live sensor samples are not saved.
 
 ---
 
-# VLA Actions robot viewer
+## VLA Actions Interface
 
-VLA Actions contains a Three.js URDF viewer and two floating action-list panels. Drag each panel's blue title bar to move it; the gear still opens its ROS subscription settings. Panel positions are saved per project. Log Prompts remains above these panels.
+The VLA Actions tab combines three components: **VLA action panels**, a **URDF robot viewer**, and optional **URDF grippers**. Settings are saved per project and included in project exports and imports.
 
-Open Robot Setup to choose one or two robots. Supply a URDF HTTP(S) URL or an absolute local file path in Electron. Enter package mappings when your URDF references package:// resources, for example:
+### 1. VLA Action Panels
 
-```json
-{"tm_description": "/home/user/ws/src/tm_description"}
+Displays the latest action chunk received for each robot. Each message replaces the current action table.
+
+Click a panel’s **gear icon** to configure its name, topic, message type, and rosbridge address.
+
+| Robot | Default topic | Default message type |
+| --- | --- | --- |
+| **Robot 1** | `/robot1/action_chunk` | `std_msgs/msg/String` |
+| **Robot 2** | `/robot2/action_chunk` | `std_msgs/msg/String` |
+
+Start rosbridge on the computer running ROS 2:
+
+```bash
+ros2 launch rosbridge_server rosbridge_websocket_launch.xml
 ```
 
-Each robot has an independent anchor X/Y/Z position in metres and Z rotation in degrees. Coordinates use Z up. The displayed base distance is the Euclidean distance between these anchors. Robot 1 defaults to X=0.5m and Robot 2 to X=-0.5m; both have zero Z rotation. Apply & Load commits the settings. Paths, mappings, anchor offsets and rotations are included in project export/import, but URDF files and meshes are external assets and are not bundled into project JSON.
+Use `ws://localhost:9090` for the same computer or `ws://ROBOT_IP:9090` for a remote computer. Click **Connect** before publishing a one-off chunk.
 
-Expand Xacro to URDF before loading. Supported mesh formats: OBJ, STL and Collada. OBJ geometry is supported without external MTL material loading. Robot files and package directories must exist on the computer running Electron. URLs must be accessible. Mesh errors are displayed in the viewer status.
+#### Action format
 
-Drag on the 3D background to orbit, scroll to zoom. Rendering happens on scene changes rather than a continuous animation loop. Visual geometry loads without collision geometry or shadows. Hidden VLA views release the renderer and reload when reopened.
+Publish JSON in `String.data`. Each row must contain exactly ten finite numbers:
 
-The viewer displays URDF robots in their default joint configuration. Incoming VLA Cartesian actions remain numeric waypoint lists. This update does not perform IK, animate action chunks, subscribe to JointState, or command physical robots.
+```text
+[x, y, z, r1, r2, r3, r4, r5, r6, finger]
+```
 
-Home's flowchart also fills the available page width when the project sidebar is hidden or shown.
+Example:
 
-Plan panels follow the configured robot count. Each panel can minimize to its draggable header; its minimized state is saved per project.
+```json
+{
+  "actions": [
+    [0.3, 0.1, 0.25, 1, 0, 0, 0, 1, 0, 0],
+    [0.3, 0.1, 0.20, 1, 0, 0, 0, 1, 0, 1]
+  ]
+}
+```
 
-The default startup page is VLA Actions. New projects default to two TM5-700 robots using ~/ws_tm5_700_sim/ws_ros2/src/tm_description/urdf/tm5-700.urdf, separated by 1 metre, at X=0.5m and X=-0.5m, both with zero Z rotation. These files must exist locally. Plan panels default to a left-side stack and Log Prompts defaults to the right, expanded. Existing saved settings take precedence.
+A bare list of action rows is also accepted. The publisher defines the position units, absolute or delta convention, rotation-value ordering, and finger range.
 
-Reset Layout restores the reference arrangement, expands the plan/log panels and resets robot anchor positions and rotations to the defaults while retaining existing URDF paths and package mappings. It selects two robots. Project messages and flowcharts are retained.
+Also supported:
 
-Both robots use dark gray display materials by default for contrast with the background, including OBJ visual meshes. This display styling does not alter the URDF files.
+| Message type | Content |
+| --- | --- |
+| `trajectory_msgs/msg/JointTrajectory` | Timed joint positions. |
+| `geometry_msgs/msg/PoseArray` | Cartesian positions with quaternion orientations. |
 
-## Robotiq 2F-85
+Drag a panel’s blue title bar to move it, or minimize it to its header. Panel positions, minimized states, subscription settings, and connection preferences are saved per project. Received chunks are transient.
 
-Robot Setup now has a per-robot Robotiq gripper toggle, source path, parent link and XYZ/RPY mounting offsets. Default source: ~/ws_tm5_700_sim/ws_ros2/src/robotiq_description/urdf/robotiq_2f_85_gripper.urdf.xacro. Default parent: flange; offsets: zero. Mount translations are metres, rotations degrees.
+> [!NOTE]
+> Action chunks are displayed as numeric lists. The interface does not execute actions, infer execution progress, or animate the robots from these chunks.
 
-Use the instantiated wrapper file supplied in the chat, not robotiq_2f_85_macro.urdf.xacro alone. Local Xacro sources are expanded with the xacro executable (20-second timeout). Launch Vola from a terminal where ROS and the robot workspace are sourced so $(find robotiq_description) and its includes can resolve:
+### 2. URDF Robot Viewer
+
+Displays one or two robots in a Three.js 3D viewer.
+
+#### Configure the robots
+
+Open **Robot Setup** and configure each robot:
+
+| Setting | Description |
+| --- | --- |
+| **Robot source** | URDF HTTP(S) URL or absolute local file path in Electron. |
+| **Package mappings** | Directories used to resolve `package://` resources. |
+| **Anchor X/Y/Z** | Robot position in metres. |
+| **Z rotation** | Rotation around the vertical axis in degrees. |
+
+Example package mapping:
+
+```json
+{
+  "tm_description": "/home/user/ws/src/tm_description"
+}
+```
+
+Click **Apply & Load** to save the configuration and load the models.
+
+#### Default configuration
+
+New projects use two TM5-700 robots with this source:
+
+```text
+~/ws_tm5_700_sim/ws_ros2/src/tm_description/urdf/tm5-700.urdf
+```
+
+| Setting | Robot 1 | Robot 2 |
+| --- | --- | --- |
+| **Anchor X** | `0.5 m` | `-0.5 m` |
+| **Anchor Y/Z** | `0 m` | `0 m` |
+| **Z rotation** | `0°` | `0°` |
+
+Coordinates use **Z up**. The default anchor separation is **1 metre**. Existing saved settings take precedence.
+
+#### Viewer controls
+
+| Control | Action |
+| --- | --- |
+| **Drag the background** | Orbit the camera. |
+| **Scroll** | Zoom in or out. |
+| **Reset Layout** | Restore panel placement, expand panels, select two robots, and reset robot anchors and rotations. |
+
+Resetting the layout retains URDF paths, package mappings, project messages, and flowcharts.
+
+Supported mesh formats are **OBJ**, **STL**, and **Collada**. OBJ geometry loads without external MTL materials. Robot arm meshes use white-gray (`#b9c0ca`).
+
+> [!NOTE]
+> Robot assets must exist locally or be accessible through their URLs. Project exports preserve asset references but do not include URDF files or meshes. Mesh-loading errors appear in the viewer status.
+
+> [!NOTE]
+> Robots appear in their default joint configuration. The viewer does not perform inverse kinematics, subscribe to `JointState`, or command physical robots.
+
+### 3. URDF Gripper
+
+#### Robotiq 2F-85
+
+Each robot supports an optional Robotiq 2F-85 gripper attached to a selected parent link.
+
+Open **Robot Setup**, enable the robot’s **Robotiq gripper** toggle, and configure:
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| **Source path** | Local gripper wrapper Xacro file. | Path shown below. |
+| **Parent link** | Robot link used for attachment. | `flange` |
+| **XYZ offsets** | Mounting translation in metres. | `0, 0, 0` |
+| **RPY offsets** | Mounting rotation in degrees. | `0, 0, 0` |
+
+Default source:
+
+```text
+~/ws_tm5_700_sim/ws_ros2/src/robotiq_description/urdf/robotiq_2f_85_gripper.urdf.xacro
+```
+
+Use the instantiated wrapper file, rather than `robotiq_2f_85_macro.urdf.xacro` alone.
+
+#### Prepare the environment
+
+Launch Vola from a terminal where ROS 2 and the robot workspace are sourced:
 
 ```bash
 source /opt/ros/$ROS_DISTRO/setup.bash
@@ -258,89 +468,71 @@ source ~/ws_tm5_700_sim/ws_ros2/install/setup.bash
 npm run vola:run
 ```
 
-If xacro is missing, install it for your ROS distribution. You can alternatively expand the wrapper yourself and enter the resulting plain URDF path:
+The `xacro` executable must be available to Electron. If it is missing, install it for your ROS distribution:
 
 ```bash
-xacro ~/ws_tm5_700_sim/ws_ros2/src/robotiq_description/urdf/robotiq_2f_85_gripper.urdf.xacro use_fake_hardware:=true > /tmp/robotiq_2f_85.urdf
+sudo apt install ros-${ROS_DISTRO}-xacro
 ```
 
-For a plain URDF moved outside the source package, configure robotiq_description in Package mappings so its mesh references resolve. Automatic package lookup also searches nearby workspace package directories.
+#### Loading behavior
 
-Gripper attachment and Xacro expansion currently apply to local robot source paths in Electron. The viewer merges only visual/link/joint/material descriptions, not ros2_control plugins, and does not activate real or fake hardware. Mimic names are prefixed with the rest of the model. Gripper joints remain in the default pose; no physical gripping command is sent. Mount alignment may require tuning for your flange/tool adapter.
+For the default wrapper, Vola:
 
-The actual macro includes 2f_85.ros2_control.xacro and references Collada meshes. Those files must exist on your computer. The macro alone cannot supply the full gripper geometry.
+1. Reads the sibling `robotiq_2f_85_macro.urdf.xacro`.
+2. Removes hardware-control includes and invocations from temporary copies.
+3. Expands the temporary files using `xacro`, with a 20-second timeout.
+4. Loads the visual model and deletes the temporary files.
 
-Tested: structural mounting, name and mimic-reference rewriting, offset rotation conversion, configuration validation and production build. Live ROS Xacro expansion and the actual gripper mesh assets were not available here.
+The original robot and gripper packages remain unchanged. No repaired package or additional visual URDF is required. The original `2f_85.ros2_control.xacro` is not opened during this visual-only expansion.
 
-The repaired gripper package provides urdf/robotiq_2f_85_visual.urdf (expanded visual-only model). The new default uses this file to bypass hardware-control Xacro includes. Existing saved gripper paths must be updated in Robot Setup.
+If a saved source points to a missing `robotiq_2f_85_visual.urdf`, the loader falls back to the existing wrapper in the same directory.
 
-## Current loading behavior: original gripper package
+#### Package mappings and appearance
 
-The default source is again the existing robotiq_2f_85_gripper.urdf.xacro wrapper. No additional URDF file or repaired ROS package is required. For this wrapper, Vola reads the sibling robotiq_2f_85_macro.urdf.xacro, removes hardware-control include/invocation blocks in temporary copies, expands those copies with xacro, then deletes them. Your package is unchanged and even the original malformed 2f_85.ros2_control.xacro is not opened. The xacro executable must be available to Electron.
+The gripper’s Collada mesh files must exist locally. If mesh references cannot be resolved, configure a package mapping:
 
-If a saved source points to the missing robotiq_2f_85_visual.urdf, the loader falls back to the existing wrapper in the same directory. You can also set the wrapper path explicitly in Robot Setup. The actual supplied macro has been tested through this visual-only expansion: 10 links, no ros2_control elements.
+```json
+{
+  "robotiq_description": "/home/user/ws_tm5_700_sim/ws_ros2/src/robotiq_description"
+}
+```
 
-Latest appearance: robot arm meshes use white-gray (#b9c0ca) and Robotiq gripper meshes use dark gray (#454b54). The supplied gripper macro has a right-knuckle joint that mimics itself. Vola corrects this known reference in memory to the left-knuckle driver and preserves its multiplier. Other mimic cycles are reported, not silently removed. Original robot/gripper source files remain unchanged.
+Automatic package lookup also searches nearby workspace package directories.
 
-## Rendering performance
+Gripper meshes use dark gray (`#454b54`). Mounting offsets may require adjustment for your flange or tool adapter.
 
-Camera streams already use independent Web Workers. The Three.js renderer uses demand rendering on the UI thread and now coalesces multiple render requests into one animation-frame callback. High-performance GPU preference is requested from WebGL.
+Vola prefixes model names and mimic references when attaching the gripper. It corrects the known right-knuckle self-mimic reference in memory to use the left-knuckle driver, preserving its multiplier. Other mimic cycles are reported.
 
-Imported static visuals are batched by compatible display material before attachment to a URDF link. Only meshes inside that single visual asset are merged; URDF joints, links, skinned meshes and instanced meshes are excluded. The arm and gripper display colors remain separate. This reduces draw calls for OBJ assets split into thousands of small objects without changing robot articulation or triangle count.
+> [!NOTE]
+> Gripper attachment and automatic Xacro expansion apply to local robot sources in Electron. Only visual, link, joint, and material descriptions are merged. Hardware-control plugins are not activated.
 
-The optimization preserves geometry; it does not reduce polygon count. Large CAD models may still benefit from simplified meshes. Initial file reading and URDF/mesh parsing remain on the renderer thread. Actual rendering throughput depends on the GPU and supplied assets.
-
-Validation: node scripts/test_robot_visuals.mjs checks a 100-mesh fixture reduces to one, precise world bounds and triangle count are preserved, color groups stay separate, and joint boundaries are not merged.
+> [!NOTE]
+> Gripper joints remain in their default pose. The viewer does not send physical gripping commands.
 
 ---
 
-# VLA action chunks
+## Rendering Performance
 
-Robot Skills displays the latest chunk for each robot. Each message replaces the table; the UI does not execute actions or infer execution progress.
+Camera streams are processed in independent Web Workers. The 3D robot viewer renders on the UI thread only when the scene changes. Multiple render requests are combined into a single animation-frame callback, and WebGL requests a high-performance GPU preference.
 
-Default topics: /robot1/action_chunk and /robot2/action_chunk, using std_msgs/msg/String.
+### Mesh Batching
 
-Publish JSON in String.data. Each row has exactly ten finite numbers:
+Compatible static meshes within each imported visual asset are combined to reduce draw calls. This helps OBJ assets containing thousands of small objects.
 
-```text
-[x, y, z, r1, r2, r3, r4, r5, r6, finger]
-```
+| Component | Behavior |
+| --- | --- |
+| **Static visual meshes** | Combined when they share compatible display materials within a single visual asset. |
+| **URDF links and joints** | Remain separate to preserve robot articulation. |
+| **Skinned and instanced meshes** | Excluded from batching. |
+| **Arm and gripper colors** | Preserved as separate material groups. |
+| **Geometry and triangle count** | Preserved without polygon reduction. |
 
-Example payload (two actions):
+### Performance Limits
 
-```json
-{"actions": [[0.3, 0.1, 0.25, 1, 0, 0, 0, 1, 0, 0], [0.3, 0.1, 0.2, 1, 0, 0, 0, 1, 0, 1]]}
-```
+Initial file reading and URDF/mesh parsing still run on the renderer thread. Actual performance depends on the GPU, model complexity, and supplied assets.
 
-A bare list of action rows is also accepted. The six rotation values are displayed unchanged; they are not Euler angles or quaternions. Your publisher defines their ordering, position units, absolute/delta convention and finger range.
-
-Python publishing from an existing ROS 2 node:
-
-```python
-import json
-from std_msgs.msg import String
-
-publisher = node.create_publisher(String, '/robot1/action_chunk', 10)
-actions = [
-    [0.3, 0.1, 0.25, 1., 0., 0., 0., 1., 0., 0.],
-    [0.3, 0.1, 0.20, 1., 0., 0., 0., 1., 0., 1.],
-]
-publisher.publish(String(data=json.dumps({'actions': actions})))
-```
-
-Start rosbridge:
-
-```bash
-ros2 launch rosbridge_server rosbridge_websocket_launch.xml
-```
-
-Open Robot Skills, configure each panel with its gear button, then Connect. Default bridge: ws://localhost:9090; use the ROS computer's IP if remote. The subscriber must connect before publishing a one-off chunk.
-
-Panel names, topics, message types, bridge addresses and connection preference are saved per project and included in export/import. Received chunks are transient.
-
-Also supported: trajectory_msgs/msg/JointTrajectory for timed joint positions and geometry_msgs/msg/PoseArray for Cartesian positions plus quaternion orientation.
-
-Live ROS and VLA hardware were not available for integration testing.
+> [!NOTE]
+> Mesh batching reduces draw calls but does not reduce polygon count. Large CAD models may still benefit from simplified meshes.
 
 ---
 
