@@ -1,0 +1,26 @@
+{
+  "files": {
+    "main.css": "/static/css/main.7b1e3e40.css",
+    "main.js": "/static/js/main.f791d13e.js",
+    "static/js/178.b7765f87.chunk.js": "/static/js/178.b7765f87.chunk.js",
+    "static/js/331.197017f6.chunk.js": "/static/js/331.197017f6.chunk.js",
+    "static/js/887.d0faeb0d.chunk.js": "/static/js/887.d0faeb0d.chunk.js",
+    "static/js/28.6cca206e.chunk.js": "/static/js/28.6cca206e.chunk.js",
+    "static/js/739.a4005a55.chunk.js": "/static/js/739.a4005a55.chunk.js",
+    "static/media/Hucenrotia logo.png": "/static/media/Hucenrotia logo.deb87f04f12c85d461fd.png",
+    "static/media/logo.svg": "/static/media/logo.6ce24c58023cc2f8fd88fe9d219db6c6.svg",
+    "index.html": "/index.html",
+    "static/media/forces-torques.svg": "/static/media/forces-torques.b67f5bd0797846193804b8e63da70aaf.svg",
+    "main.7b1e3e40.css.map": "/static/css/main.7b1e3e40.css.map",
+    "main.f791d13e.js.map": "/static/js/main.f791d13e.js.map",
+    "178.b7765f87.chunk.js.map": "/static/js/178.b7765f87.chunk.js.map",
+    "331.197017f6.chunk.js.map": "/static/js/331.197017f6.chunk.js.map",
+    "887.d0faeb0d.chunk.js.map": "/static/js/887.d0faeb0d.chunk.js.map",
+    "28.6cca206e.chunk.js.map": "/static/js/28.6cca206e.chunk.js.map",
+    "739.a4005a55.chunk.js.map": "/static/js/739.a4005a55.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.7b1e3e40.css",
+    "static/js/main.f791d13e.js"
+  ]
+}

@@ -46,3 +46,5 @@
   border: none;
 }
 
+.vola-reset-layout { position: fixed; top: 116px; right: 16px; width: 25px; height: 25px; display: flex; align-items: center; justify-content: center; border-radius: 6px; color: #1e40af; background: white; z-index: 2147483001; }
+.vola-reset-layout:hover, .vola-reset-layout:focus-visible { background: #e5edf8; outline: 2px solid #8aacf0; }

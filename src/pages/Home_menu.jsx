@@ -1,3 +1,5 @@
+import PlanPopup from '../components/FlowchartRepresentation/PlanPopup';
+import { defaultLLM } from '../llm/promptTransport';
 import FloatingPanel from '../components/FloatingPanel/FloatingPanel';
 import { useProject } from '../projects/ProjectProvider';
 import React, { useEffect, useState, useRef } from 'react';
@@ -23,7 +25,7 @@ const { ipcRenderer } = window.require("electron");
 
 const Home_menu = () => {
   const { activeMenu } = useStateContext();
-  const { current, busy: isWaitingLLMReply, beginPrompt, failPrompt } = useProject();
+  const { current, busy: isWaitingLLMReply, beginPrompt, failPrompt, completePrompt } = useProject();
   const [messageUser, setMessageUser] = useState("");
   const [messageUserVoice, setMessageUserVoice] = useState("");
   const [detectedLanguage, setDetectedLanguage] = useState("");
@@ -57,7 +59,7 @@ const Home_menu = () => {
     if (!text.trim() || isWaitingLLMReply) return;
     beginPrompt();
     handleDrawUserPrompt(text);
-    sendPromptToLLMServer(text, frameReceived_ScrewDriver).catch(() => failPrompt('The prompt could not be sent. Check the backend connection and try again.'));
+    sendPromptToLLMServer(text, frameReceived_ScrewDriver, current.llm || defaultLLM()).then(completePrompt).catch(error => failPrompt(error.message));
   };
 
   //Voice Input
@@ -179,6 +181,7 @@ const Home_menu = () => {
 
   return (
     <div style={{ width: '100%' }}>
+      <PlanPopup />
       <FloatingPanel>
           <ChatHistory key={current.id} ref={chatRef} />
           {isWaitingLLMReply && (

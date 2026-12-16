@@ -81,3 +81,19 @@ test('knowledge graph layout persists after reopening and project import',async(
  act(()=>api.patch(api.current.id,{knowledgeView}));view.unmount();render(<ProjectProvider><Probe/></ProjectProvider>);expect(api.current.knowledgeView).toEqual(knowledgeView);
  const project=api.current;await act(async()=>api.importProject({text:async()=>JSON.stringify({format:'vola-project',version:1,project})}));expect(api.current.knowledgeView).toEqual(knowledgeView);
 });
+test('ROS LLM completion updates only the pending project and releases busy state', () => {
+ render(<ProjectProvider><Probe /></ProjectProvider>);
+ const id = api.current.id;
+ act(() => api.beginPrompt()); expect(api.busy).toBe(true);
+ act(() => api.completePrompt({ LLM_response: 'Dummy plan', nodeDataArray: [{ key: 1, command: 'Pick', argument: 'Gear' }], linkDataArray: [] }));
+ expect(api.busy).toBe(false); expect(api.current.id).toBe(id); expect(api.current.graph.nodes[0].data.command).toBe('Pick'); expect(api.current.messages.at(-1).text).toBe('Dummy plan');
+});
+test('VLA camera views remain per-project, survive session remount and project import',async()=>{
+ const view=render(<ProjectProvider><Probe/></ProjectProvider>),first=api.current.id;
+ const camera={position:[4,-2,3],target:[.1,.2,.5],up:[0,0,1],zoom:1.2,fov:45,savedAt:123};
+ act(()=>api.patch(first,{vlaCamera:camera}));act(()=>api.create('Other camera'));const second=api.current.id;
+ expect(api.current.vlaCamera).toBeUndefined();act(()=>api.select(first));expect(api.current.vlaCamera).toEqual(camera);
+ const project=api.current;view.unmount();render(<ProjectProvider><Probe/></ProjectProvider>);expect(api.current.vlaCamera).toEqual(camera);
+ await act(async()=>api.importProject({text:async()=>JSON.stringify({format:'vola-project',version:1,project})}));expect(api.current.vlaCamera).toEqual(camera);expect(api.current.id).not.toBe(first);
+ act(()=>api.select(second));expect(api.current.vlaCamera).toBeUndefined();
+});

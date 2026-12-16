@@ -1,6 +1,6 @@
 import { defaultCameras, validateCameras, decodeRaw } from './cameraConfig';
 test('four camera defaults and topic validation', () => {
-  expect(defaultCameras().map(c => c.name)).toEqual(['Cam 1', 'Cam 2', 'Cam 3', 'Cam 4']);
+  expect(defaultCameras().map(c => c.name)).toEqual(['Front Cam', 'Right Cam', 'Eye on The Hand', 'Mounting Peg Cam']);
   expect(validateCameras(defaultCameras())).toBe(true);
   expect(validateCameras(defaultCameras().map(c => ({ ...c, topic: 'bad topic' })))).toBe(false);
 });

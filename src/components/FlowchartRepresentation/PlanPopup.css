@@ -1,0 +1,8 @@
+.vola-plan-popup { position: fixed; z-index: 2147482900; display: flex; flex-direction: column; overflow: hidden; border-radius: 24px; background: #f8fafc; box-shadow: 0 8px 28px #10213829; }
+.vola-plan-popup > header { flex: 0 0 60px; display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: #1e40af; color: white; cursor: move; touch-action: none; user-select: none; }
+.vola-plan-popup h2 { flex: 1; text-align: center; font-size: 18px; font-weight: 600; }
+.vola-plan-popup header button { padding: 4px; cursor: pointer; }
+.vola-plan-popup-body { flex: 1; min-height: 0; }
+.vola-plan-popup-body .vola-task { text-align: center; background: white; }
+.vola-plan-popup-body .vola-task div { margin-top: 5px; color: #64748b; }
+.vola-plan-popup-body > p { padding: 24px; color: #64748b; text-align: center; }

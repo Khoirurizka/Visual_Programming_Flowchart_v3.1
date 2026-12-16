@@ -1,3 +1,6 @@
+> Current UI marker: **Robot Setup · gripper-r37**. The Gripper section includes Action threshold, Above threshold (Open/Close), and Preview Open/Close.
+> The launcher refuses an occupied development port and verifies the served frontend build before opening Electron, preventing an older localhost instance from hiding the new controls.
+
 # Vola-Visual_Programming_Flowchart
 
 <p align="center">
@@ -102,13 +105,52 @@ npm run vola:run
 
 ---
 
-## Prompting API High-Level to Flowchart
+## Prompt to flowchart (ROS 2)
 
-Use the following endpoint to send image data along with a **user prompt** to the LLM server:
+The previous HTTP endpoint is replaced by ROS 2 topics through `ws://localhost:9090`, matching the camera and force connections.
 
-```http
-POST http://127.0.0.2:8000/user_prompt_to_LLM_GNN
+Run each process in a separate terminal with your ROS 2 environment sourced:
+
+```bash
+# Terminal 1: bridge (requires rosbridge_server installed)
+ros2 launch rosbridge_server rosbridge_websocket_launch.xml
 ```
+
+```bash
+# Terminal 2: separate ROS 2 project (see ros2_ws/README.md)
+cd ros2_ws
+colcon build --symlink-install --packages-select vola_dummy_llm
+source install/setup.bash
+ros2 run vola_dummy_llm dummy_llm
+```
+
+Start Vola as usual in a third terminal. Click the **gear button beside Add Step** in the Home flowchart toolbar to edit the bridge URL and topics. Settings are saved per project and included in project exports. Send a text or voice prompt; the reply updates the Home flowchart and chat. Missing replies time out after 120 seconds.
+
+| Setting | Default | ROS message type |
+|---|---|---|
+| Request topic | `/vola/llm/request` | `std_msgs/msg/String` |
+| Response topic | `/vola/llm/response` | `std_msgs/msg/String` |
+
+The String `data` contains JSON. Request example:
+
+```json
+{"request_id":"unique-id","prompt":"pick the gear","image":null}
+```
+
+Response example (echo the request ID):
+
+```json
+{"request_id":"unique-id","results_from_AI":{"LLM_response":"Plan preview","nodeDataArray":[{"key":1,"command":"Pick","argument":"Gear"}],"linkDataArray":[]}}
+```
+
+Return failures as `{"request_id":"unique-id","error":"reason"}`. A supplied string image is forwarded, otherwise `image` is null. Current camera workers do not automatically capture frames for prompts; the dummy ignores images. Replace the dummy with a real planner using the same topic contract when ready.
+
+The dummy is deterministic, has no model or external API dependency, and never executes robot commands. It returns a four-step sample graph, choosing Circular spline for harmonic/spline prompts and Gear otherwise. Configure alternate topics with:
+
+```bash
+ros2 run vola_dummy_llm dummy_llm --ros-args -p request_topic:=/my/llm/request -p response_topic:=/my/llm/response
+```
+
 
 ### Flowchart High-Level Plan
 
@@ -541,3 +583,90 @@ For bug reports and maintenance inquiries, contact [khoirurizka@gmail.com](mailt
 ## License
 
 License information will be provided upon public release.
+### Planner controls
+
+Use the gear beside Add Step to open the rounded LLM Connection popup. Close it with the X, Escape, or by clicking outside. Clear Flowchart removes the current project’s nodes and connections while keeping its viewport. Clear History removes the current project’s conversation. Clear buttons are disabled while a prompt is pending.
+
+### Floating flowchart preview
+
+Outside Home, the current project’s flowchart appears in a square floating Flowchart Plan window with a purple header. Drag the header to move it; use the minus control to minimize and expand. Pan, zoom and Fit View are available. It is a read-only preview; edit nodes in Home. A new graph automatically refits the preview.
+
+### Default VLA layout
+
+Projects sidebar starts collapsed. Robot plan panels are stacked at the upper left below the toolbar. Log Prompts starts at the upper right; the square Flowchart Plan starts directly below it and scales down on shorter screens. Use Reset Layout to apply this arrangement to existing project panels. Custom dragging remains available.
+
+## VLA robot playback and TCP motion trails
+
+In **VLA Actions**, connect each Robot Plan to its action chunk topic. The 3D viewport independently subscribes to the same topic while visible and plays the latest chunk, replacing the previous prediction. This is **viewport simulation**, not a robot command publisher or evidence of physical execution. Hide the tab to stop its playback and subscriptions. Reopening starts from the loaded URDF pose and waits for a fresh chunk.
+
+Open the **Trajectory trail** Waypoints icon beside the robot toolbar. Settings are saved per robot and exported with the project. Set the exact TCP URDF link and its XYZ offset in that link's local coordinates. The default is `flange` with zero offset; set your actual tool offset or choose a tool-tip link before using the trail. TCP orientation follows the chosen link. The trail is sampled from articulated forward kinematics, never drawn directly from target positions.
+
+Supported chunks:
+
+- `trajectory_msgs/msg/JointTrajectory`: named movable URDF joints, radians for revolute joints and metres for prismatic joints. Monotonically increasing `time_from_start` values drive playback. Unknown joints and joint-limit violations reject the chunk.
+- `geometry_msgs/msg/PoseArray`: absolute Cartesian positions in metres and quaternion orientation. Configure **Robot base** or **Viewer world** and the expected frame ID. No TF conversion is inferred. Nonempty mismatched frame IDs reject the chunk. Empty IDs use the selected frame.
+- `std_msgs/msg/String`: JSON `[[x,y,z,r1,r2,r3,r4,r5,r6,finger], ...]` or `{"actions": [...]}`. Rotation 6D contains the first two rotation-matrix **columns**; the viewer orthonormalizes a display copy. Cartesian chunks use the configured waypoint period, default 0.05 seconds (20 Hz). The Gripper field drives the Robotiq URDF at each waypoint: values above 0.8 open; values at or below 0.8 close.
+
+Cartesian playback uses damped numerical IK with URDF joint limits. Unreachable poses restore the previous joint pose and stop that chunk with a visible status. This generic solver may fail near singularities or from an unsuitable initial posture. Joint trajectories provide the most deterministic playback. Chunks are limited to 512 waypoints. Source messages and recorded action rows are never interpolated or rewritten; interpolation and FK samples are for visualization only.
+
+Each robot has visibility and playback switches, a 2-second default executed-simulation ribbon, width, opacity, prediction horizon, optional waypoint markers and sparse orientation axes, and **Clear history & stop**. The cyan ribbon tapers toward older samples and carries a bright TCP head; predictions are dashed and advance ahead of playback. Geometry uses fixed reusable GPU buffers and no full-scene bloom. Histories are bounded to 512 samples. Resets, subscription changes, disconnects, invalid chunks, gaps over 250 ms, and TCP jumps over 150 mm between samples break the history; no connecting streak is drawn across them.
+
+For force coloring, configure and connect the matching robot's force sensor in **Forces & Torques**, then enable **Measured force coloring** in Motion trails. The viewport subscribes while visible. The legend stays visible when the settings panel closes: cyan/green/yellow/red represents 0 to the configurable force maximum. Samples older than 250 ms use the default cyan. Coloring uses the measured force magnitude at local receipt time; it is not hardware-clock synchronized to robot execution.
+
+### Reset layouts and dual TM5-700 playback
+
+Every tab has a Reset Layout arrow at the right of the credit bar. It restores floating panel positions and expands them. Home refits its existing flowchart; Skills & Objects restores its node layout; VLA Actions restores robot plan positions and the camera fit while retaining robot base layout, URDF, gripper and connection settings. Graph contents and conversations are retained.
+
+Both default robot sources are TM5-700 and each has its own action subscription: `/robot1/action_chunk` and `/robot2/action_chunk`. The included `vola_dummy_vla` publisher emits absolute shared-scene XYZ coordinates (Robot 1 near X=+0.25 m, Robot 2 near X=-0.25 m). New motion settings therefore default to **Viewer world**. If you previously saved motion controls, select each robot in Motion trails and choose **Viewer world** for this dummy publisher. Use **Robot base** only for a publisher that sends positions relative to that robot's base.
+
+Playback status is shown separately for each robot, including its topic, waiting/loading state, frame errors and unreachable IK targets. Fresh chunks arriving while the model loads are retained independently for up to two seconds. Editing or minimizing a Robot Plan no longer restarts either playback subscription; changing a connection restarts only that robot.
+
+### Wide XVLA action tables
+
+Robot Plan windows are now up to 850 px wide, with compact fixed-width table columns so X, Y, Z, R1–R6 and Gripper fit at desktop widths. On narrower screens the table retains horizontal scrolling. Each panel remains independently draggable.
+
+With the updated recorded dummy server, keep `/robotN/action_chunk` as a JointTrajectory motion stream. Robot Plan tables automatically read the matching `/robotN/xvla_action_chunk` String companion topic to show the Cartesian XVLA outputs, independently of the joint animation. The optional **XVLA action display topic** setting can override this mapping. Rebuild/restart the server as well as updating the UI; the older dummy server does not publish the companion topic.
+
+The Motion trails settings panel groups Playback, Trail and TCP controls. Help paragraphs and the example-recording play button have been removed from the panel.
+
+### Current default workspace layout
+
+At desktop widths, VLA Actions defaults to Flowchart Plan at the upper left, Log Prompts at the upper right, Robot 2 Plan at the bottom left, and Robot 1 Plan at the bottom right. Robot plan windows adapt to the content width and stack on narrower screens. The default base distance is 0.800 m and the viewport frames the robot scene above the bottom plan row. Robot plan positions saved before this layout update are replaced by the new defaults; newly dragged positions remain saved. Reset Layout restores panel placement and camera framing while retaining robot base configuration, connections, asset settings, trail settings, trail history and playback.
+
+Home, Skills & Objects, Cameras, and Forces & Torques keep their reference panel layouts, with Log Prompts on the right and the preview flowchart below it except on Home. The VLA plan status omits “Chunk received”; waiting, connection and error statuses remain available.
+
+The recorded dummy now sends non-overlapping 20-step chunks, and the plan table displays global step numbers and ranges such as 1–20, 21–40 and 41–60. It preserves the recorded Gripper values, including the all-zero harmonic-drive tool labels.
+
+Robot Setup and VLA motion & trails are mutually exclusive panels, rendered above the floating Flowchart Plan. Reset Layout affects only UI panel placement, minimized states and the camera view; it does not reset robot configuration, trail configuration, history or playback.
+
+Log Prompts now saves a separate position for each tab. Home defaults lower on the right (Y=272 px), while Skills & Objects defaults near the top right (Y=165 px). Reset Layout restores only the current tab's log position.
+
+Flowchart Plan stays within the workspace when the Projects sidebar is open. Its default placement, drag limits and resized width account for the sidebar, with a small gap at the workspace edges. Closing and reopening the sidebar retains workspace-relative placement.
+
+### Per-project VLA viewport camera
+
+Each project remembers its own VLA Actions 3D camera position, orbit/pan target, up vector, zoom and field of view. Orbit or zoom normally; the view is saved automatically after movement, on tab/project exit, and when the page is hidden or closed. A local checkpoint protects a just-finished camera movement before the project save completes. The view is stored in project data and included in project export/import.
+
+Returning to a project or the VLA Actions tab restores that view; delayed URDF/mesh loading does not auto-fit over a restored or manually adjusted camera. Projects without a saved view initially fit the loaded robots. Fit Robots and Reset Layout explicitly fit the camera and save the resulting view, without modifying robot or trail configuration.
+
+### Gripper action playback
+
+The tenth XVLA action value now drives the Robotiq gripper's independent driver joint; its URDF mimic chain moves the remaining fingers. Values **> 0.8 open**, values **<= 0.8 close** (including exactly 0.8). Open and closed angles come from the driver's URDF lower and upper limits. The merged Robotiq 2F-85 driver is `vola_gripper_robotiq_85_left_knuckle_joint`; conventional `finger_joint` drivers are also recognized. A missing driver leaves arm playback running and reports the issue.
+
+For JointTrajectory arm playback, the viewport subscribes to the existing XVLA display topic too. If ROS stamps are present it pairs exact stamps; otherwise it pairs nearby messages (within 250 ms) with matching waypoint counts and compatible timing, using the arm chunk execution clock. Timestamp-free actions without a times array use the matching joint waypoint times. No dummy-server change is required. Unmatched or stale gripper chunks do not change the gripper. For direct String/IK playback, the gripper value is used directly from the same chunk. Commands switch at their waypoint times and hold during pause. The original recorded values and displayed action rows are unchanged.
+
+### Configurable gripper threshold and preview
+
+In **Robot Setup → Robot 1/2 → Gripper**, set **Action threshold** and choose **Above threshold (>) → Open or Close**. The at/below (≤) branch automatically uses the opposite state. Default: >0.8 opens; ≤0.8 closes. Click Apply & Load to save; changing only this action mapping updates the running controller without reloading meshes, resetting joints or losing playback. Each robot's rule is saved independently in its project.
+
+**Preview Open** and **Preview Close** directly exercise the loaded URDF driver/mimic chain in the viewport and temporarily override action commands for two seconds. They require no ROS message and do not publish hardware commands. With no incoming commands, the last preview pose remains until another command or preview arrives. The supplied 2F-85 wrapper/macro were checked with the real URDF loader: the independent left knuckle moves from 0 to 0.8 radians and the repaired right-knuckle mimic follows with the opposite sign. Run `node scripts/test_gripper_articulation.mjs` for the joint/FK fixture check.
+
+The harmonic-drive CSV's `tool` values are constant zero, so it holds one gripper state under a fixed rule; it will not alternate open/closed unless the incoming action value changes or you use preview/invert the mapping.
+
+### 2F-85 closed-pose linkage repair
+
+The supplied same-axis 2F-85 macro has two additional right-side mimic sign errors: its right inner knuckle counter-rotates when it should follow the right knuckle, and its right fingertip follows when it should counter-rotate. Vola corrects these relationships in memory while importing that known same-axis model, alongside the earlier right-knuckle self-reference repair. Original Xacro files are not edited. Alternate-axis variants retain their own multiplier convention.
+
+The URDF articulation check now sweeps the entire 0–0.8 rad closing range and verifies both fingertip orientations remain unchanged, the right inner joint mirrors the left and both sides remain symmetric. Restart the UI after updating to reload the repaired model.
+
+Robot Plan metadata now shares a compact row: topic, waypoint range, received time and Connect/Disconnect. Waiting/error status appears only when needed. The freed vertical space increases the visible table area.

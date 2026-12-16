@@ -1,13 +1,5 @@
-backend to frontend:
-Cam API :
-"http://localhost:6000/bev_driver_capture" //For BEV cam
-"http://localhost:6000/right_robot_capture" // for right cam 
-"http://localhost:6000/left_robot_capture" // for left cam
-
-frontend to backend:
-prompt:
-http://127.0.0.2:8000/user_prompt_to_LLM_server
-
-Use 'Image_frame capture_dummy.py ' template for sending image.
-
-
+Current UI connections use rosbridge: ws://localhost:9090
+Prompt request: /vola/llm/request (std_msgs/msg/String, JSON)
+Prompt response: /vola/llm/response (std_msgs/msg/String, JSON)
+See README.md for the protocol and separate ros2_ws server project.
+Legacy HTTP backends remain in Python_Backend for reference.

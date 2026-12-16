@@ -67,7 +67,9 @@
     "vola:run_backend": "python3 src/Python_Backend/main_v3.py",
     "vola:run": "concurrently -k \"BROWSER=none npm start\"   \"ELECTRON_DISABLE_SANDBOX=1 npm run vola:start\" ",
     "vola:build": "",
-    "vola:start": "wait-on http://localhost:3000 && electron ."
+    "vola:start": "node scripts/verify-ui-server.cjs && electron .",
+    "prevola:run": "node scripts/check-dev-port.cjs",
+    "prestart": "node scripts/show-build.cjs"
   },
   "eslintConfig": {
     "extends": [

@@ -1,3 +1,6 @@
+import { validCameraView } from '../robots/cameraMemory';
+import { validMotion } from '../motion/motionData';
+import { defaultLLM, validLLM } from '../llm/promptTransport';
 import { validKnowledgeView } from './knowledgeView';
 import { defaultForceSensors, validForceSensors } from '../forces/forceConfig';
 import { defaultViewer, validViewer } from '../robots/robotConfig';
@@ -6,7 +9,7 @@ import { defaultCameras, validateCameras } from '../cameras/cameraConfig';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 const Context = createContext(null);
 const KEY = 'vola.projects.v1';
-const fresh = (name) => ({ id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, name, knowledgeView: null, forceSensors: defaultForceSensors(), viewer: defaultViewer(), plans: defaultPlans(), cameras: defaultCameras(), messages: [], graph: { nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, updatedAt: new Date().toISOString() });
+const fresh = (name) => ({ id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, name, llm: defaultLLM(), knowledgeView: null, forceSensors: defaultForceSensors(), viewer: defaultViewer(), plans: defaultPlans(), cameras: defaultCameras(), messages: [], graph: { nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } }, updatedAt: new Date().toISOString() });
 export function ProjectProvider({ children }) {
   const [error, setError] = useState('');
   const [store, setStore] = useState(() => {
@@ -37,6 +40,11 @@ export function ProjectProvider({ children }) {
   }, [store.activeId]);
   const beginPrompt = () => { pending.current = current.id; setBusy(true); };
   const failPrompt = (text) => { const id = pending.current; pending.current = null; setBusy(false); if (id) patch(id, p => ({ messages: [...p.messages, message(text, 'assistant')] })); };
+  const completePrompt = data => {
+    const id = pending.current; if (!id) return;
+    pending.current = null; setBusy(false);
+    patch(id, p => ({ graph: fromLegacy(data), messages: [...p.messages, message(data.LLM_response, 'assistant')] }));
+  };
   const create = name => { const p = fresh(name.trim()); setStore(s => ({ projects: [...s.projects, p], activeId: p.id })); };
   const select = id => { if (!busy) setStore(s => ({ ...s, activeId: id })); };
   const reorderProjects = (sourceId, targetId, after = false) => {
@@ -69,14 +77,17 @@ export function ProjectProvider({ children }) {
       if (!p.messages.every(m => typeof m.text === 'string') || !p.graph.nodes.every(n => typeof n.id === 'string' && Number.isFinite(n.position?.x) && Number.isFinite(n.position?.y) && n.data && typeof n.data === 'object') || !p.graph.edges.every(e => typeof e.id === 'string' && p.graph.nodes.some(n => n.id === e.source) && p.graph.nodes.some(n => n.id === e.target)) || new Set(p.graph.nodes.map(n => n.id)).size !== p.graph.nodes.length) throw new Error('Invalid messages or graph');
       if (p.cameras !== undefined && !validateCameras(p.cameras)) throw new Error('Invalid camera settings');
       if (p.plans !== undefined && !validPlans(p.plans)) throw new Error('Invalid plan subscriptions');
+      if (p.motion !== undefined && !validMotion(p.motion)) throw new Error('Invalid motion trail settings');
+      if (p.vlaCamera != null && !validCameraView(p.vlaCamera)) throw new Error('Invalid VLA camera view');
       if (p.viewer !== undefined && !validViewer(p.viewer)) throw new Error('Invalid robot viewer settings');
       if (p.forceSensors !== undefined && !validForceSensors(p.forceSensors)) throw new Error('Invalid force sensor settings');
+      if (p.llm !== undefined && !validLLM(p.llm)) throw new Error('Invalid LLM settings');
       if (!validKnowledgeView(p.knowledgeView)) throw new Error('Invalid Skills & Objects view');
-      const imported = { ...fresh(p.name), knowledgeView: p.knowledgeView || null, forceSensors: p.forceSensors || defaultForceSensors(), viewer: p.viewer || defaultViewer(), plans: p.plans || defaultPlans(), messages: p.messages, graph: p.graph, cameras: p.cameras || defaultCameras() };
+      const imported = { ...fresh(p.name), llm: p.llm || defaultLLM(), knowledgeView: p.knowledgeView || null, forceSensors: p.forceSensors || defaultForceSensors(), viewer: p.viewer || defaultViewer(), motion: p.motion, vlaCamera:p.vlaCamera||null, plans: p.plans || defaultPlans(), messages: p.messages, graph: p.graph, cameras: p.cameras || defaultCameras() };
       setStore(s => ({ projects: [...s.projects, imported], activeId: imported.id })); setError('');
     } catch (e) { setError(`Could not load project: ${e.message}`); }
   };
-  return <Context.Provider value={{ current, projects: store.projects, patch, create, select, save, deleteProject, reorderProjects, exportProject, importProject, error, busy, beginPrompt, failPrompt }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ current, projects: store.projects, patch, create, select, save, deleteProject, reorderProjects, exportProject, importProject, error, busy, beginPrompt, failPrompt, completePrompt }}>{children}</Context.Provider>;
 }
 export const useProject = () => useContext(Context);
 export const message = (text, sender) => ({ text, position: sender === 'user' ? 'right' : 'left', title: sender === 'user' ? 'User' : 'Assistant', date: new Date().toISOString() });

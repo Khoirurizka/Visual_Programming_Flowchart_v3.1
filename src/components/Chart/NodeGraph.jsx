@@ -60,6 +60,8 @@ function TaskGraph() {
     if (Object.keys(change).length) patch(current.id, project => ({ knowledgeView: { ...project.knowledgeView, ...change } }));
     state.positionsDirty = false; state.viewportDirty = false;
   };
+  const [flow,setFlow] = useState(null);
+  useEffect(()=>{const reset=()=>{latest.current={nodes:initial.nodes,viewport:undefined,positionsDirty:false,viewportDirty:false};savedViewport.current=undefined;setNodes(initial.nodes);requestAnimationFrame(()=>flow?.fitView({padding:.15}));};window.addEventListener('vola:reset-knowledge-view',reset);return()=>window.removeEventListener('vola:reset-knowledge-view',reset);},[flow,initial]);
   const flushRef = useRef(flush); flushRef.current = flush;
   useEffect(() => () => flushRef.current(), []);
   const changeNodes = changes => {
@@ -70,7 +72,7 @@ function TaskGraph() {
   const rememberViewport = (_, viewport) => {
     if (validKnowledgeViewport(viewport)) { latest.current.viewport = { ...viewport }; latest.current.viewportDirty = true; }
   };
-  return <ReactFlow nodes={nodes} edges={initial.edges} nodeTypes={nodeTypes}
+  return <ReactFlow onInit={setFlow} nodes={nodes} edges={initial.edges} nodeTypes={nodeTypes}
     defaultViewport={savedViewport.current} fitView={!savedViewport.current} fitViewOptions={{ padding: 0.15 }} minZoom={0.2} maxZoom={2}
     nodesConnectable={false} deleteKeyCode={null} onNodesChange={changeNodes}
     onMove={rememberViewport} onMoveEnd={(event, viewport) => { rememberViewport(event, viewport); flush(); }}>

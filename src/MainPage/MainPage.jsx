@@ -1,3 +1,4 @@
+import ResetLayout from '../components/ResetLayout';
 import Forces_menu from '../pages/Forces_menu';
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
@@ -22,6 +23,7 @@ const MainPage = () => {
             <header className="vola-header">
               <div style={{ width: '100%', height: '100%' }}>
                 <Navbar />
+                <ResetLayout />
               </div>
             </header>
             <header className="h-7 w-full bg-white flex items-center drop-shadow-xl">

@@ -14,7 +14,7 @@ export const ContextProvider = ({ children }) => {
   const [currentColor, setCurrentColor] = useState('#03C9D7');
   const [currentMode, setCurrentMode] = useState('Light');
   const [themeSettings, setThemeSettings] = useState(false);
-  const [activeSideBar, setActiveSideBar] = useState(true);
+  const [activeSideBar, setActiveSideBar] = useState(false);
   const [isClicked, setIsClicked] = useState(initialState);
   const [activeMenu, setActiveMenu] = useState(3);
   const [frameReceived_ScrewDriver, setframeReceived_ScrewDriver] = useState(undefined);

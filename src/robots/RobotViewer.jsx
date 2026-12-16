@@ -1,3 +1,6 @@
+import { robotAssetKey } from './gripperConfig';
+import { bindCameraMemory } from './cameraMemory';
+import { createMotionLayer } from '../motion/MotionLayer';
 import { optimizeVisual } from './optimizeVisual';
 import { visualOnlyRobotiqMacro, visualOnlyRobotiqWrapper } from './visualXacro';
 import { defaultGripper } from './gripperConfig';
@@ -9,8 +12,18 @@ import URDFLoader from 'urdf-loader';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { applyRobotAppearance } from './robotAppearance';
 const dispose = root => root.traverse(o => { o.geometry?.dispose(); const mats = Array.isArray(o.material) ? o.material : o.material ? [o.material] : []; mats.forEach(m => { Object.values(m).forEach(v => { if (v?.isTexture) v.dispose(); }); m.dispose(); }); });
-export default function RobotViewer({ config, visible, fitRequest }) {
-  const host = useRef(); const fitRef = useRef(() => {}); const [status, setStatus] = useState([]);
+export default function RobotViewer({ config, visible, fitRequest, plans, forceSensors, motion, clearMotionRequest, recordingRequest, projectId, cameraView, onCameraChange }) {
+  const assetKey=robotAssetKey(config),assetRef=useRef({key:assetKey,value:config});
+  if(assetRef.current.key!==assetKey)assetRef.current={key:assetKey,value:config};
+  const modelConfig=assetRef.current.value;
+  const cameraMemoryProps=useRef({projectId,cameraView,onCameraChange});cameraMemoryProps.current={projectId,cameraView,onCameraChange};
+  const layerRef = useRef(null), sourceRef = useRef({plans,forceSensors,motion,grippers:config.robots.map(r=>r.gripper)}); sourceRef.current = {plans,forceSensors,motion,grippers:config.robots.map(r=>r.gripper)};
+  useEffect(()=>{layerRef.current?.setGrippers(config.robots.map(r=>r.gripper));},[config]);
+  useEffect(() => { layerRef.current?.setOptions(motion); }, [motion]);
+  useEffect(() => { layerRef.current?.setSources(plans,forceSensors); }, [plans,forceSensors]);
+  useEffect(() => { if(clearMotionRequest)layerRef.current?.clear(clearMotionRequest.index); }, [clearMotionRequest]);
+  useEffect(()=>{if(recordingRequest&&layerRef.current){try{layerRef.current.replayRecording(recordingRequest.data);}catch(e){setMotionStatus([e.message]);}}},[recordingRequest]);
+  const host = useRef(); const fitRef = useRef(() => {}); const [status, setStatus] = useState([]); const [motionStatus,setMotionStatus]=useState([]);
   useEffect(() => { fitRef.current(); }, [fitRequest]);
   useEffect(() => {
     if (!visible) return undefined;
@@ -26,7 +39,16 @@ export default function RobotViewer({ config, visible, fitRequest }) {
       if (stopped || pendingRender !== null) return;
       pendingRender = requestAnimationFrame(() => { pendingRender = null; if (!stopped) renderer.render(scene, camera); });
     };
-    controls.addEventListener('change', render); controls.update();
+    controls.update();
+    const cameraMemory=bindCameraMemory({id:cameraMemoryProps.current.projectId,camera,controls,view:cameraMemoryProps.current.cameraView,onSave:cameraMemoryProps.current.onCameraChange});
+    controls.addEventListener('change',render);
+    const motionLayer = createMotionLayer(scene, camera, render, (i, text) => {
+      if (!stopped) setMotionStatus(old => { const next=[...old]; next[i]=`Robot ${i+1} · ${sourceRef.current.plans?.[i]?.topic || "no topic"}: ${text}`; return next; });
+    });
+    layerRef.current = motionLayer;
+    motionLayer.setGrippers(sourceRef.current.grippers);
+    motionLayer.setOptions(sourceRef.current.motion);
+    motionLayer.setSources(sourceRef.current.plans,sourceRef.current.forceSensors);
     const grid = new THREE.GridHelper(10, 50, '#9cb2cd', '#d9e3f0'); grid.rotation.x = Math.PI / 2; scene.add(grid);
     const axes = new THREE.AxesHelper(0.15);
     axes.setColors(0xff3030, 0x22bb55, 0x287dff);
@@ -43,18 +65,20 @@ export default function RobotViewer({ config, visible, fitRequest }) {
     axisLabel('Z', '#287dff', new THREE.Vector3(0, 0, 0.18));
     scene.add(new THREE.HemisphereLight(0xffffff, 0x718096, 2.5));
     const light = new THREE.DirectionalLight(0xffffff, 2); light.position.set(3, -2, 5); scene.add(light);
-    const fit = () => {
-      if (stopped || !loaded.length) return;
+    const fit = (force=false) => {
+      if ((!force&&!cameraMemory.mayAutoFit()) || stopped || !loaded.length) return;
       const bounds = new THREE.Box3(); loaded.forEach(r => bounds.expandByObject(r)); if (bounds.isEmpty()) return;
       const center = bounds.getCenter(new THREE.Vector3()), size = Math.max(bounds.getSize(new THREE.Vector3()).length(), 1);
       controls.target.copy(center); camera.position.copy(center).add(new THREE.Vector3(1, -1.4, 1).normalize().multiplyScalar(size * 1.7)); controls.update(); render();
+      if(force)cameraMemory.rememberFit();else cameraMemory.rememberAutoFit();
     };
-    fitRef.current = fit;
-    const resize = () => { const w = element.clientWidth, h = element.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); render(); };
+    fitRef.current = () => fit(true);
+    const resize = () => { const w = element.clientWidth, h = element.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.setViewOffset(w,h,0,h*.2,w,h); camera.updateProjectionMatrix(); render(); };
     const observer = new ResizeObserver(resize); observer.observe(element); resize();
     const update = (i, text) => { if (!stopped) setStatus(old => { const next = [...old]; next[i] = text; return next; }); };
-    setStatus(Array.from({ length: config.count }, (_, i) => `Robot ${i + 1}: no URDF loaded`));
-    config.robots.slice(0, config.count).forEach(async (r, i) => {
+    setMotionStatus(Array.from({length:modelConfig.count},(_,i)=>`Robot ${i+1} · ${sourceRef.current.plans?.[i]?.topic || "no topic"}: ${sourceRef.current.plans?.[i]?.enabled ? "Loading / connecting" : "Plan disconnected"}`));
+    setStatus(Array.from({ length: modelConfig.count }, (_, i) => `Robot ${i + 1}: no URDF loaded`));
+    modelConfig.robots.slice(0, modelConfig.count).forEach(async (r, i) => {
       if (!r.source.trim()) return;
       try {
         update(i, `Robot ${i + 1}: loading…`);
@@ -197,11 +221,11 @@ export default function RobotViewer({ config, visible, fitRequest }) {
           if (stopped) { dispose(robot); return; }
           applyRobotAppearance(robot);
           robot.position.set(r.x, r.y, r.z); robot.rotation.z = THREE.MathUtils.degToRad(r.yaw); scene.add(robot); loaded.push(robot);
-          currentRobot = robot; report();
+          currentRobot = robot; report(); motionLayer.attach(i,robot);
         }
       } catch (e) { update(i, `Robot ${i + 1}: ${e.message}`); }
     });
-    return () => { stopped = true; if (pendingRender !== null) cancelAnimationFrame(pendingRender); observer.disconnect(); controls.dispose(); dispose(scene); renderer.dispose(); renderer.domElement.remove(); };
-  }, [config, visible]);
-  return <><div className="robot-canvas" ref={host} /><div className="robot-viewer-status">{status.map((s, i) => <div key={i}>{s}</div>)}<small>Orbit: drag · Zoom: scroll · Grid: metres · Z up</small></div></>;
+    return () => { cameraMemory.dispose(); stopped = true; fitRef.current=()=>{}; motionLayer.dispose(); layerRef.current = null; if (pendingRender !== null) cancelAnimationFrame(pendingRender); observer.disconnect(); controls.dispose(); dispose(scene); renderer.dispose(); renderer.domElement.remove(); };
+  }, [modelConfig, visible]);
+  return <><div className="robot-canvas" ref={host} /><div className="robot-viewer-status">{status.map((s, i) => <div key={i}>{s}</div>)}{motionStatus.map((s,i)=><div key={`motion-${i}`} style={{fontWeight:600}}>{s}</div>)}<small>Orbit: drag · Zoom: scroll · Grid: metres · Z up</small></div></>;
 }
