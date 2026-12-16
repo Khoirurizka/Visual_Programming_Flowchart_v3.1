@@ -2,14 +2,32 @@
 
 <p align="center">
   <img src="assets/1.%20Planner.png" alt="Planner" width="800">
-  <br><br>
+  <br>
+  <em>Figure 1. Planner interface.</em>
+</p>
+
+<p align="center">
   <img src="assets/2.%20Skills.png" alt="Skills" width="800">
-  <br><br>
+  <br>
+  <em>Figure 2. Skills interface.</em>
+</p>
+
+<p align="center">
   <img src="assets/3.%20Camera.png" alt="Camera" width="800">
-  <br><br>
+  <br>
+  <em>Figure 3. Camera interface.</em>
+</p>
+
+<p align="center">
   <img src="assets/4.%20Force%20and%20torque.png" alt="Force and torque" width="800">
-  <br><br>
+  <br>
+  <em>Figure 4. Force and torque monitoring interface.</em>
+</p>
+
+<p align="center">
   <img src="assets/5.%20VLA%20actions.png" alt="VLA actions" width="800">
+  <br>
+  <em>Figure 5. VLA actions interface.</em>
 </p>
 
 A software system for controlling a dual-arm robot. It features learning capabilities from both text and voice inputs to generate a visual programming graph, which is integrated with ROS2 and capable of learning new skills. The system is designed to be highly accessible, even for unskilled users. The core of its learning capability lies in its integration with a PDDL or GNN solver and a Large Language Model (LLM). These components work together to produce a graph representing action skills. These action skills are linked to ROS2 functions that generate real robot motion. Moreover, the system can acquire skills from previous actions and also generate new ones using a diffusion model.
